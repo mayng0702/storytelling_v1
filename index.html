@@ -95,6 +95,14 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
+      <div role="group" aria-label="選擇故事語言" class="bg-sky-100/90 p-0.5 rounded-full border border-sky-300 flex items-center gap-0.5 shadow-2xs">
+        <button type="button" id="lang-draft-yue" onclick="setDraftLanguage('yue')" class="px-2 py-1 rounded-full text-xs font-black transition bg-white text-sky-700 shadow-2xs cursor-pointer">
+          粵語
+        </button>
+        <button type="button" id="lang-draft-en" onclick="setDraftLanguage('en-US')" class="px-2 py-1 rounded-full text-xs font-black transition text-sky-800 hover:bg-sky-200/70 cursor-pointer">
+          EN(US)
+        </button>
+      </div>
       <div role="group" aria-label="選擇故事主角" class="bg-amber-100/90 p-0.5 rounded-full border border-amber-300 flex items-center gap-0.5 shadow-2xs">
         <button type="button" id="select-char-ghost" onclick="setCharacterTheme('ghost')" class="px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs">
           <span>👻</span><span>鬼鬼公仔</span>
@@ -115,7 +123,7 @@
   <!-- 可配置真人感粵語聲音面板 -->
   <div id="voice-config-panel" class="hidden bg-amber-50/95 border-2 border-amber-300 rounded-3xl p-3.5 space-y-3 text-xs">
     <div class="flex items-center justify-between gap-2">
-      <span class="font-black text-mikan-deep text-sm">🎙️ 真人感粵語聲音配置</span>
+      <span class="font-black text-mikan-deep text-sm">🎙️ 雙語與真人感聲音配置（粵語 / 美式英文）</span>
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="refreshVoicesManually()" class="bg-white hover:bg-amber-100 text-mikan-deep border border-amber-300 font-black px-2 py-1 rounded-full text-[11px] active:scale-95 transition">
           🔄 重新載入
@@ -128,13 +136,23 @@
 
     <div class="grid grid-cols-2 gap-2">
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
-        <span>聲音引擎模式</span>
-        <select id="voice-engine-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
-          <option value="natural">✨ 真人感自然聲（優先優質/自然聲）</option>
-          <option value="device">📱 裝置系統廣東話聲線</option>
+        <span>故事內容與朗讀語言</span>
+        <select id="language-mode-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
+          <option value="yue">🇭🇰 粵語廣東話（中文內容 + 粵語聲）</option>
+          <option value="en-US">🇺🇸 美式英文（English + US English Voice）</option>
         </select>
       </label>
 
+      <label class="flex flex-col gap-1 font-bold text-cocoa-text">
+        <span>聲音引擎模式</span>
+        <select id="voice-engine-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
+          <option value="natural">✨ 真人感自然聲（優先優質/自然聲）</option>
+          <option value="device">📱 裝置系統聲線</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
         <span>說故事角色風格</span>
         <select id="voice-persona-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
@@ -143,21 +161,21 @@
           <option value="grandma">🧸 慈祥婆婆（慢條斯理哄睡）</option>
         </select>
       </label>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2">
-      <label class="flex flex-col gap-1 font-bold text-cocoa-text">
-        <span>指定裝置粵語聲線</span>
-        <select id="voice-specific-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none truncate">
-          <option value="auto">自動挑選最佳廣東話</option>
-        </select>
-      </label>
 
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
         <span class="flex items-center justify-between">
-          <span>朗讀語速</span>
+          <span>指定聲線（粵語 / 美式英文）</span>
           <span id="voice-rate-label" class="text-mikan-deep font-black">0.88x</span>
         </span>
+        <select id="voice-specific-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none truncate">
+          <option value="auto">自動挑選最佳聲線</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 gap-2">
+      <label class="flex flex-col gap-1 font-bold text-cocoa-text">
+        <span>朗讀語速微調</span>
         <input id="voice-rate-range" type="range" min="0.70" max="1.15" step="0.02" value="0.88" oninput="previewVoiceDraftChange()" class="accent-orange-500 mt-1">
       </label>
     </div>
@@ -165,12 +183,12 @@
     <div class="flex items-center justify-between gap-2 pt-1">
       <span id="voice-draft-status" class="text-[11px] font-bold text-amber-800 truncate">尚未有未確認更改</span>
       <button type="button" id="confirm-voice-btn" onclick="confirmVoiceConfig()" class="bg-mikan-orange hover:bg-mikan-deep text-white font-black px-3.5 py-1.5 rounded-full text-xs shadow-xs active:scale-95 transition shrink-0 cursor-pointer">
-        ✅ 確認更改聲線
+        ✅ 確認套用所有故事
       </button>
     </div>
 
     <p class="text-[11px] text-amber-800/85 leading-relaxed">
-      💡 提示：系統只會選用粵語／廣東話聲線（絕不轉用普通話）。選擇後請按「✅ 確認更改聲線」套用並朗讀。
+      💡 提示：切換「粵語」或「美式英文（en-US）」後，按「✅ 確認套用所有故事」即可將 100 篇故事內容與對應聲線一次過套用；切去 EN(US) 時亦會自動翻譯／校對目前頁面內容。
     </p>
   </div>
 
@@ -184,9 +202,9 @@
     </select>
   </div>
 
-  <!-- 互動插畫舞台（點擊蜜柑男孩觸發可愛互動與音效） -->
+  <!-- 互動插畫舞台（點擊主角觸發可愛互動與音效） -->
   <div id="stage-box" onclick="triggerStageInteraction()" class="relative w-full h-64 sm:h-72 rounded-3xl overflow-hidden cursor-pointer transition-colors duration-500 flex items-center justify-center shadow-inner border-2 border-amber-200/70">
-    <!-- 右上角互動提示膠囊（對齊參考圖設計） -->
+    <!-- 右上角互動提示膠囊 -->
     <div id="tap-hint-pill" class="absolute top-3.5 right-3.5 z-20 bg-white/95 px-3.5 py-1.5 rounded-full shadow-md border border-amber-200 flex items-center gap-1.5 text-xs sm:text-sm font-black text-mikan-deep">
       <span id="tap-hint-emoji">👆</span>
       <span id="tap-hint-text">點一點餵食！</span>
@@ -211,7 +229,7 @@
     </p>
   </div>
 
-  <!-- 底部三大功能按鈕：上一頁 / 靜音 / 下一頁（還原參考圖直排大按鈕） -->
+  <!-- 底部三大功能按鈕：上一頁 / 靜音 / 下一頁 -->
   <div class="grid grid-cols-3 gap-2.5 pt-1">
     <button type="button" id="prev-btn" onclick="changePage(-1)" class="rounded-3xl py-3.5 px-2 bg-stone-100 text-stone-400 font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-stone-200 transition active:scale-95">
       <span class="text-lg leading-none">⬅️</span>
@@ -231,163 +249,1278 @@
 </main>
 
 <script>
-  // 100 篇 2 歲兒童卡通鬼鬼公仔粵語有聲故事書資料（涵蓋：天氣、交通、上學、買新衣服、吃不同食物、分享食物、認識新朋友、親親家人、吃零食、玩玩具、煮飯、洗頭、洗手、看故事書、睇電影）
+  // 100 篇 2 歲兒童雙語有聲故事書資料（涵蓋天氣、交通、上學、買新衣服、吃不同食物、分享食物、認識新朋友、親親家人、吃零食、玩玩具、煮飯、洗頭、洗手、看故事書、睇電影，逐篇對應中英文）
   const STORY_PAGES = [
     // 一、天氣主題（第 1 - 7 篇）
-    { id: 'w1', category: '☀️ 天氣', title: '太陽公公笑瞇瞇', theme: 'weather-sun', bgGradient: 'linear-gradient(180deg, #FFF3B0 0%, #FFE066 64%, #F4C95D 64%, #E5B23B 100%)', hintEmoji: '☀️', hintText: '點一點太陽公公！', text: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：「早安，太陽公公！」', speechText: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：早安，太陽公公！', interactFeedback: '「好暖笠笠呀，出去玩囉！」' },
-    { id: 'w2', category: '☀️ 天氣', title: '白雲朵朵飄呀飄', theme: 'weather-cloud', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #9CE08F 64%, #73C865 100%)', hintEmoji: '☁️', hintText: '點一點白雲朵！', text: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：「白雲飄呀飄！」', speechText: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：白雲飄呀飄！', interactFeedback: '「白雲好似棉花糖呀！」' },
-    { id: 'w3', category: '☀️ 天氣', title: '滴答滴答下雨啦', theme: 'weather-rain', bgGradient: 'linear-gradient(180deg, #CBD5E1 0%, #94A3B8 64%, #7DD3FC 64%, #38BDF8 100%)', hintEmoji: '☂️', hintText: '點一點撐小雨傘！', text: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：「啪啦啪啦真好玩！」', speechText: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：啪啦啪啦真好玩！', interactFeedback: '「滴答滴答，我有小雨傘遮住！」' },
-    { id: 'w4', category: '☀️ 天氣', title: '七彩彩虹出來了', theme: 'weather-rainbow', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🌈', hintText: '點一點看彩虹！', text: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！', speechText: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！', interactFeedback: '「嘩！七彩彩虹好靚呀！」' },
-    { id: 'w5', category: '☀️ 天氣', title: '呼呼風兒吹樹葉', theme: 'weather-wind', bgGradient: 'linear-gradient(180deg, #E2F8F0 0%, #BCEAD5 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍃', hintText: '點一點吹小風！', text: '呼——呼——風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！', speechText: '呼，呼，風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！', interactFeedback: '「呼——涼浸浸好舒服！」' },
-    { id: 'w6', category: '☀️ 天氣', title: '冷冷冬天戴頸巾', theme: 'weather-snow', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #F8FAFC 64%, #E2E8F0 100%)', hintEmoji: '🧣', hintText: '點一點圍頸巾！', text: '天氣冷冷「嘶嘶」聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', speechText: '天氣冷冷嘶嘶聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', interactFeedback: '「戴好頸巾，肚仔暖笠笠！」' },
-    { id: 'w7', category: '☀️ 天氣', title: '晚上月亮星星亮', theme: 'bedtime', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)', hintEmoji: '🌙', hintText: '點一點看星星！', text: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：「晚安！」', speechText: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：晚安！', interactFeedback: '「一閃一閃亮晶晶，晚安！」' },
+    {
+      id: 'w1', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '太陽公公笑瞇瞇', titleEn: 'Smiling Mr. Sun',
+      theme: 'weather-sun', bgGradient: 'linear-gradient(180deg, #FFF3B0 0%, #FFE066 64%, #F4C95D 64%, #E5B23B 100%)',
+      hintEmoji: '☀️', hintText: '點一點太陽公公！', hintEn: 'Tap Mr. Sun!',
+      text: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：「早安，太陽公公！」',
+      speechText: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：早安，太陽公公！',
+      interactFeedback: '「好暖笠笠呀，出去玩囉！」',
+      textEn: 'Mr. Sun is up and the day is warm! Ghostie stretches wide: "Good morning, Mr. Sun!"',
+      speechEn: 'Mr. Sun is up and the day is warm! Ghostie stretches wide: Good morning, Mr. Sun!',
+      feedbackEn: '"So warm and sunny! Let us go play!"'
+    },
+    {
+      id: 'w2', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '白雲朵朵飄呀飄', titleEn: 'Fluffy Floating Clouds',
+      theme: 'weather-cloud', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #9CE08F 64%, #73C865 100%)',
+      hintEmoji: '☁️', hintText: '點一點白雲朵！', hintEn: 'Tap the clouds!',
+      text: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：「白雲飄呀飄！」',
+      speechText: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：白雲飄呀飄！',
+      interactFeedback: '「白雲好似棉花糖呀！」',
+      textEn: 'White clouds float in the blue sky like soft cotton candy. Ghostie looks up: "Clouds drift along!"',
+      speechEn: 'White clouds float in the blue sky like soft cotton candy. Ghostie looks up: Clouds drift along!',
+      feedbackEn: '"The clouds look just like cotton candy!"'
+    },
+    {
+      id: 'w3', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '滴答滴答下雨啦', titleEn: 'Pitter Patter Rain',
+      theme: 'weather-rain', bgGradient: 'linear-gradient(180deg, #CBD5E1 0%, #94A3B8 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '☂️', hintText: '點一點撐小雨傘！', hintEn: 'Open umbrella!',
+      text: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：「啪啦啪啦真好玩！」',
+      speechText: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：啪啦啪啦真好玩！',
+      interactFeedback: '「滴答滴答，我有小雨傘遮住！」',
+      textEn: 'Pitter patter, it is raining! Ghostie opens a yellow umbrella and splashes puddles: "Splish splash, so fun!"',
+      speechEn: 'Pitter patter, it is raining! Ghostie opens a yellow umbrella and splashes puddles: Splish splash, so fun!',
+      feedbackEn: '"Pitter patter! My umbrella keeps me dry!"'
+    },
+    {
+      id: 'w4', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '七彩彩虹出來了', titleEn: 'Colorful Rainbow Appears',
+      theme: 'weather-rainbow', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)',
+      hintEmoji: '🌈', hintText: '點一點看彩虹！', hintEn: 'Look at rainbow!',
+      text: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！',
+      speechText: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！',
+      interactFeedback: '「嘩！七彩彩虹好靚呀！」',
+      textEn: 'The rain stops and the sun shines out. A big colorful rainbow arcs across the sky. So pretty!',
+      speechEn: 'The rain stops and the sun shines out. A big colorful rainbow arcs across the sky. So pretty!',
+      feedbackEn: '"Wow! Look at all the rainbow colors!"'
+    },
+    {
+      id: 'w5', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '呼呼風兒吹樹葉', titleEn: 'Whoosh Goes the Breeze',
+      theme: 'weather-wind', bgGradient: 'linear-gradient(180deg, #E2F8F0 0%, #BCEAD5 64%, #FDE68A 64%, #F59E0B 100%)',
+      hintEmoji: '🍃', hintText: '點一點吹小風！', hintEn: 'Feel the breeze!',
+      text: '呼——呼——風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！',
+      speechText: '呼，呼，風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！',
+      interactFeedback: '「呼——涼浸浸好舒服！」',
+      textEn: 'Whoosh, whoosh, the breeze blows gently and leaves rustle. Ghostie holds the hat tight and smiles!',
+      speechEn: 'Whoosh, whoosh, the breeze blows gently and leaves rustle. Ghostie holds the hat tight and smiles!',
+      feedbackEn: '"Whoosh! The cool breeze feels so nice!"'
+    },
+    {
+      id: 'w6', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '冷冷冬天戴頸巾', titleEn: 'Cozy Winter Scarf',
+      theme: 'weather-snow', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #F8FAFC 64%, #E2E8F0 100%)',
+      hintEmoji: '🧣', hintText: '點一點圍頸巾！', hintEn: 'Wrap the scarf!',
+      text: '天氣冷冷「嘶嘶」聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！',
+      speechText: '天氣冷冷嘶嘶聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！',
+      interactFeedback: '「戴好頸巾，肚仔暖笠笠！」',
+      textEn: 'It is chilly outside! Ghostie wraps a red scarf around the neck and rubs hands to stay warm.',
+      speechEn: 'It is chilly outside! Ghostie wraps a red scarf around the neck and rubs hands to stay warm.',
+      feedbackEn: '"With my cozy scarf on, I am warm inside!"'
+    },
+    {
+      id: 'w7', category: '☀️ 天氣', categoryEn: '☀️ Weather',
+      title: '晚上月亮星星亮', titleEn: 'Moon and Twinkling Stars',
+      theme: 'bedtime', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)',
+      hintEmoji: '🌙', hintText: '點一點看星星！', hintEn: 'Tap the stars!',
+      text: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：「晚安！」',
+      speechText: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：晚安！',
+      interactFeedback: '「一閃一閃亮晶晶，晚安！」',
+      textEn: 'Night falls and the curved moon smiles while stars twinkle bright. Ghostie whispers: "Good night!"',
+      speechEn: 'Night falls and the curved moon smiles while stars twinkle bright. Ghostie whispers: Good night!',
+      feedbackEn: '"Twinkle, twinkle, little stars. Good night!"'
+    },
 
     // 二、交通主題（第 8 - 14 篇）
-    { id: 't1', category: '🚌 交通', title: '嘀嘀叭叭坐巴士', theme: 'traffic-bus', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #94A3B8 64%, #64748B 100%)', hintEmoji: '🚌', hintText: '點一點按喇叭！', text: '紅色大巴士「嘀嘀叭叭」開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！', speechText: '紅色大巴士嘀嘀叭叭開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！', interactFeedback: '「嘀嘀叭叭！大巴士出發囉！」' },
-    { id: 't2', category: '🚌 交通', title: '嘟嘟嘟小火車', theme: 'traffic-train', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🚂', hintText: '點一點開火車！', text: '小火車「況且況且，嘟——嘟——」穿山洞！鬼鬼公仔揮揮手：「火車快飛！」', speechText: '小火車況且況且，嘟嘟穿山洞！鬼鬼公仔揮揮手：火車快飛！', interactFeedback: '「嘟——嘟——況且況且！」' },
-    { id: 't3', category: '🚌 交通', title: '紅燈停綠燈行', theme: 'traffic-light', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚦', hintText: '點一點看交通燈！', text: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！', speechText: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！', interactFeedback: '「紅燈停，綠燈行，我最乖！」' },
-    { id: 't4', category: '🚌 交通', title: '咻——飛機飛高高', theme: 'traffic-plane', bgGradient: 'linear-gradient(180deg, #BAE6FD 0%, #7DD3FC 64%, #E0F2FE 64%, #BAE6FD 100%)', hintEmoji: '✈️', hintText: '點一點看飛機！', text: '「咻——」大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：「飛機飛得好高呀！」', speechText: '咻，大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：飛機飛得好高呀！', interactFeedback: '「咻——飛上藍藍天空！」' },
-    { id: 't5', category: '🚌 交通', title: '嗚——大輪船出海', theme: 'traffic-boat', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 60%, #38BDF8 60%, #0284C7 100%)', hintEmoji: '🚢', hintText: '點一點響船笛！', text: '大海藍藍浪花飄，大輪船「嗚——嗚——」慢慢開！鬼鬼公仔坐船去玩真開心！', speechText: '大海藍藍浪花飄，大輪船嗚嗚慢慢開！鬼鬼公仔坐船去玩真開心！', interactFeedback: '「嗚——大輪船搖呀搖！」' },
-    { id: 't6', category: '🚌 交通', title: '叮叮噹踏單車', theme: 'traffic-bike', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🚲', hintText: '點一點響車鈴！', text: '戴好頭盔騎小單車，「叮叮噹，叮叮噹！」鬼鬼公仔雙腳踩踩轉圈圈！', speechText: '戴好頭盔騎小單車，叮叮噹，叮叮噹！鬼鬼公仔雙腳踩踩轉圈圈！', interactFeedback: '「叮叮噹！戴好頭盔好安全！」' },
-    { id: 't7', category: '🚌 交通', title: '小汽車扣好安全帶', theme: 'traffic-car', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚗', hintText: '點一點扣安全帶！', text: '坐上私家車，「咔嚓」一聲扣好安全帶！鬼鬼公仔望望窗外：「出發去玩囉！」', speechText: '坐上私家車，咔嚓一聲扣好安全帶！鬼鬼公仔望望窗外：出發去玩囉！', interactFeedback: '「咔嚓！安全帶扣好啦！」' },
+    {
+      id: 't1', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '嘀嘀叭叭坐巴士', titleEn: 'Beep Beep Riding the Bus',
+      theme: 'traffic-bus', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #94A3B8 64%, #64748B 100%)',
+      hintEmoji: '🚌', hintText: '點一點按喇叭！', hintEn: 'Honk the bus!',
+      text: '紅色大巴士「嘀嘀叭叭」開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！',
+      speechText: '紅色大巴士嘀嘀叭叭開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！',
+      interactFeedback: '「嘀嘀叭叭！大巴士出發囉！」',
+      textEn: 'The big red bus goes beep beep! Ghostie lines up nicely, gets on, and sits holding the rail.',
+      speechEn: 'The big red bus goes beep beep! Ghostie lines up nicely, gets on, and sits holding the rail.',
+      feedbackEn: '"Beep beep! Off we go on the big bus!"'
+    },
+    {
+      id: 't2', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '嘟嘟嘟小火車', titleEn: 'Chugga Choo Little Train',
+      theme: 'traffic-train', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #86EFAC 64%, #4ADE80 100%)',
+      hintEmoji: '🚂', hintText: '點一點開火車！', hintEn: 'Toot the train!',
+      text: '小火車「況且況且，嘟——嘟——」穿山洞！鬼鬼公仔揮揮手：「火車快飛！」',
+      speechText: '小火車況且況且，嘟嘟穿山洞！鬼鬼公仔揮揮手：火車快飛！',
+      interactFeedback: '「嘟——嘟——況且況且！」',
+      textEn: 'Chugga chugga, toot toot! The little train zooms through the tunnel. Ghostie waves: "Go, train!"',
+      speechEn: 'Chugga chugga, toot toot! The little train zooms through the tunnel. Ghostie waves: Go, train!',
+      feedbackEn: '"Toot toot! Chugga chugga down the track!"'
+    },
+    {
+      id: 't3', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '紅燈停綠燈行', titleEn: 'Red Means Stop, Green Means Go',
+      theme: 'traffic-light', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #CBD5E1 64%, #94A3B8 100%)',
+      hintEmoji: '🚦', hintText: '點一點看交通燈！', hintEn: 'Check the light!',
+      text: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！',
+      speechText: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！',
+      interactFeedback: '「紅燈停，綠燈行，我最乖！」',
+      textEn: 'Red light stops, green light goes! Ghostie holds Mom and Dad tight across the crosswalk.',
+      speechEn: 'Red light stops, green light goes! Ghostie holds Mom and Dad tight across the crosswalk.',
+      feedbackEn: '"Red means stop and green means go. Good job!"'
+    },
+    {
+      id: 't4', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '咻——飛機飛高高', titleEn: 'Zoom! Airplane in the Sky',
+      theme: 'traffic-plane', bgGradient: 'linear-gradient(180deg, #BAE6FD 0%, #7DD3FC 64%, #E0F2FE 64%, #BAE6FD 100%)',
+      hintEmoji: '✈️', hintText: '點一點看飛機！', hintEn: 'Wave to plane!',
+      text: '「咻——」大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：「飛機飛得好高呀！」',
+      speechText: '咻，大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：飛機飛得好高呀！',
+      interactFeedback: '「咻——飛上藍藍天空！」',
+      textEn: 'Zoom! The big airplane spreads its wings high in the clouds. Ghostie claps: "So high up!"',
+      speechEn: 'Zoom! The big airplane spreads its wings high in the clouds. Ghostie claps: So high up!',
+      feedbackEn: '"Zoom! Flying high up in the blue sky!"'
+    },
+    {
+      id: 't5', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '嗚——大輪船出海', titleEn: 'Sail Away on the Big Boat',
+      theme: 'traffic-boat', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 60%, #38BDF8 60%, #0284C7 100%)',
+      hintEmoji: '🚢', hintText: '點一點響船笛！', hintEn: 'Blow boat horn!',
+      text: '大海藍藍浪花飄，大輪船「嗚——嗚——」慢慢開！鬼鬼公仔坐船去玩真開心！',
+      speechText: '大海藍藍浪花飄，大輪船嗚嗚慢慢開！鬼鬼公仔坐船去玩真開心！',
+      interactFeedback: '「嗚——大輪船搖呀搖！」',
+      textEn: 'Over blue waves goes the big boat with a low horn. Ghostie sways happily on the water.',
+      speechEn: 'Over blue waves goes the big boat with a low horn. Ghostie sways happily on the water.',
+      feedbackEn: '"The big boat rocks gently on the waves!"'
+    },
+    {
+      id: 't6', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '叮叮噹踏單車', titleEn: 'Ring Ring Riding a Bike',
+      theme: 'traffic-bike', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #86EFAC 100%)',
+      hintEmoji: '🚲', hintText: '點一點響車鈴！', hintEn: 'Ring bike bell!',
+      text: '戴好頭盔騎小單車，「叮叮噹，叮叮噹！」鬼鬼公仔雙腳踩踩轉圈圈！',
+      speechText: '戴好頭盔騎小單車，叮叮噹，叮叮噹！鬼鬼公仔雙腳踩踩轉圈圈！',
+      interactFeedback: '「叮叮噹！戴好頭盔好安全！」',
+      textEn: 'Helmet on, pedal away! Ring, ring goes the bike bell as Ghostie rides in circles.',
+      speechEn: 'Helmet on, pedal away! Ring, ring goes the bike bell as Ghostie rides in circles.',
+      feedbackEn: '"Ring ring! Helmet on keeps me safe!"'
+    },
+    {
+      id: 't7', category: '🚌 交通', categoryEn: '🚌 Transport',
+      title: '小汽車扣好安全帶', titleEn: 'Click! Buckle Up the Car Seat',
+      theme: 'traffic-car', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #CBD5E1 64%, #94A3B8 100%)',
+      hintEmoji: '🚗', hintText: '點一點扣安全帶！', hintEn: 'Buckle seatbelt!',
+      text: '坐上私家車，「咔嚓」一聲扣好安全帶！鬼鬼公仔望望窗外：「出發去玩囉！」',
+      speechText: '坐上私家車，咔嚓一聲扣好安全帶！鬼鬼公仔望望窗外：出發去玩囉！',
+      interactFeedback: '「咔嚓！安全帶扣好啦！」',
+      textEn: 'Hop in the car and click the seatbelt shut! Ghostie looks out the window: "Let us go!"',
+      speechEn: 'Hop in the car and click the seatbelt shut! Ghostie looks out the window: Let us go!',
+      feedbackEn: '"Click! Seatbelt buckled tight and safe!"'
+    },
 
     // 三、上學主題（第 15 - 20 篇）
-    { id: 's1', category: '🎒 上學', title: '揹起小書包上學去', theme: 'school-bag', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🎒', hintText: '點一點揹書包！', text: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！', speechText: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！', interactFeedback: '「我返學啦，好開心呀！」' },
-    { id: 's2', category: '🎒 上學', title: '老師早安鞠個躬', theme: 'school-greet', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：「老師早安！同學早安！」', speechText: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：老師早安！同學早安！', interactFeedback: '「老師早安！我有禮貌！」' },
-    { id: 's3', category: '🎒 上學', title: '大家一齊唱兒歌', theme: 'school-sing', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🎵', hintText: '點一點拍手唱歌！', text: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：「啦啦啦，真快樂！」', speechText: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：啦啦啦，真快樂！', interactFeedback: '「拍拍手，啦啦啦好好聽！」' },
-    { id: 's4', category: '🎒 上學', title: '七彩蠟筆畫圖畫', theme: 'school-draw', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FDBA74 100%)', hintEmoji: '🖍️', hintText: '點一點畫畫！', text: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！', speechText: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！', interactFeedback: '「畫個大太陽送畀媽媽！」' },
-    { id: 's5', category: '🎒 上學', title: '疊高高積木城堡', theme: 'school-blocks', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧱', hintText: '點一點疊積木！', text: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：「哇，變成大城堡啦！」', speechText: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：哇，變成大城堡啦！', interactFeedback: '「疊高高，唔會跌落嚟！」' },
-    { id: 's6', category: '🎒 上學', title: '放學玩具執整齊', theme: 'school-tidy', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🧸', hintText: '點一點執玩具！', text: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：「玩具返屋企，再見老師！」', speechText: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：玩具返屋企，再見老師！', interactFeedback: '「自己執玩具，再見老師！」' },
+    {
+      id: 's1', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '揹起小書包上學去', titleEn: 'Backpack Ready for School',
+      theme: 'school-bag', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)',
+      hintEmoji: '🎒', hintText: '點一點揹書包！', hintEn: 'Put on backpack!',
+      text: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！',
+      speechText: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！',
+      interactFeedback: '「我返學啦，好開心呀！」',
+      textEn: 'Wide awake in the morning, Ghostie puts on the yellow backpack and heads to school!',
+      speechEn: 'Wide awake in the morning, Ghostie puts on the yellow backpack and heads to school!',
+      feedbackEn: '"Off to school with my yellow backpack!"'
+    },
+    {
+      id: 's2', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '老師早安鞠個躬', titleEn: 'Good Morning, Teacher!',
+      theme: 'school-greet', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)',
+      hintEmoji: '👋', hintText: '點一點打招呼！', hintEn: 'Say good morning!',
+      text: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：「老師早安！同學早安！」',
+      speechText: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：老師早安！同學早安！',
+      interactFeedback: '「老師早安！我有禮貌！」',
+      textEn: 'At the classroom door, Ghostie waves with a big smile: "Good morning, Teacher and friends!"',
+      speechEn: 'At the classroom door, Ghostie waves with a big smile: Good morning, Teacher and friends!',
+      feedbackEn: '"Good morning! Being polite is great!"'
+    },
+    {
+      id: 's3', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '大家一齊唱兒歌', titleEn: 'Singing Songs Together',
+      theme: 'school-sing', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FDE68A 64%, #FBBF24 100%)',
+      hintEmoji: '🎵', hintText: '點一點拍手唱歌！', hintEn: 'Clap and sing!',
+      text: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：「啦啦啦，真快樂！」',
+      speechText: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：啦啦啦，真快樂！',
+      interactFeedback: '「拍拍手，啦啦啦好好聽！」',
+      textEn: 'In a circle singing happy songs, Ghostie claps and nods along: "La, la, la, so happy!"',
+      speechEn: 'In a circle singing happy songs, Ghostie claps and nods along: La, la, la, so happy!',
+      feedbackEn: '"Clap your hands and sing along!"'
+    },
+    {
+      id: 's4', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '七彩蠟筆畫圖畫', titleEn: 'Drawing with Crayons',
+      theme: 'school-draw', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FDBA74 100%)',
+      hintEmoji: '🖍️', hintText: '點一點畫畫！', hintEn: 'Color a picture!',
+      text: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！',
+      speechText: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！',
+      interactFeedback: '「畫個大太陽送畀媽媽！」',
+      textEn: 'With red and blue crayons, Ghostie draws a big bright sun on white paper with care.',
+      speechEn: 'With red and blue crayons, Ghostie draws a big bright sun on white paper with care.',
+      feedbackEn: '"Drawing a big sun for Mom!"'
+    },
+    {
+      id: 's5', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '疊高高積木城堡', titleEn: 'Stacking a Block Tower',
+      theme: 'school-blocks', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)',
+      hintEmoji: '🧱', hintText: '點一點疊積木！', hintEn: 'Stack the blocks!',
+      text: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：「哇，變成大城堡啦！」',
+      speechText: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：哇，變成大城堡啦！',
+      interactFeedback: '「疊高高，唔會跌落嚟！」',
+      textEn: 'One, two, three blocks stacked up tall! Ghostie places the top gently: "A big castle!"',
+      speechEn: 'One, two, three blocks stacked up tall! Ghostie places the top gently: A big castle!',
+      feedbackEn: '"Stacked high and steady like a castle!"'
+    },
+    {
+      id: 's6', category: '🎒 上學', categoryEn: '🎒 School',
+      title: '放學玩具執整齊', titleEn: 'Tidying Toys After School',
+      theme: 'school-tidy', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)',
+      hintEmoji: '🧸', hintText: '點一點執玩具！', hintEn: 'Put toys away!',
+      text: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：「玩具返屋企，再見老師！」',
+      speechText: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：玩具返屋企，再見老師！',
+      interactFeedback: '「自己執玩具，再見老師！」',
+      textEn: 'School is done! Ghostie puts toys back in the basket: "Toys go home. Bye, Teacher!"',
+      speechEn: 'School is done! Ghostie puts toys back in the basket: Toys go home. Bye, Teacher!',
+      feedbackEn: '"All tidied up! See you tomorrow!"'
+    },
 
     // 四、買新衣服主題（第 21 - 26 篇）
-    { id: 'c1', category: '👕 買新衣服', title: '去商店揀新衫仔', theme: 'clothes-shop', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '👕', hintText: '點一點揀新衫！', text: '鬼鬼公仔長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', speechText: '鬼鬼公仔長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', interactFeedback: '「我長高咗，買新衫仔囉！」' },
-    { id: 'c2', category: '👕 買新衣服', title: '試穿星星小上衣', theme: 'clothes-shirt', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '⭐', hintText: '點一點照鏡子！', text: '穿起藍色星星新上衣，照照大鏡子轉個圈！鬼鬼公仔拍拍胸口：「好帥氣呀！」', speechText: '穿起藍色星星新上衣，照照大鏡子轉個圈！鬼鬼公仔拍拍胸口：好帥氣呀！', interactFeedback: '「轉個圈，星星新衫好靚！」' },
-    { id: 'c3', category: '👕 買新衣服', title: '自己穿好小褲子', theme: 'clothes-pants', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '👖', hintText: '點一點拉褲仔！', text: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！鬼鬼公仔自己穿衣服真叻仔！', speechText: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！鬼鬼公仔自己穿衣服真叻仔！', interactFeedback: '「一二拉起，我自己識着褲！」' },
-    { id: 'c4', category: '👕 買新衣服', title: '暖暖毛衣真柔軟', theme: 'clothes-sweater', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧶', hintText: '點一點摸摸毛衣！', text: '摸摸這件紫色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', speechText: '摸摸這件紫色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', interactFeedback: '「軟綿綿，好暖好舒服！」' },
-    { id: 'c5', category: '👕 買新衣服', title: '買對會響的新波鞋', theme: 'street-walk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #F8DFB4 64%, #E8C589 100%)', hintEmoji: '👟', hintText: '點一點踏踏腳！', text: '穿上新買的運動波鞋，踏一步「啾啾」響！鬼鬼公仔跳一跳：「跑得好快呀！」', speechText: '穿上新買的運動波鞋，踏一步啾啾響！鬼鬼公仔跳一跳：跑得好快呀！', interactFeedback: '「啾啾響，新鞋鞋好輕巧！」' },
-    { id: 'c6', category: '👕 買新衣服', title: '戴上小熊遮陽帽', theme: 'clothes-hat', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧢', hintText: '點一點戴帽子！', text: '挑一頂有小熊耳朵的新帽子戴在頭上，鬼鬼公仔笑嘻嘻：「變身小熊鬼鬼啦！」', speechText: '挑一頂有小熊耳朵的新帽子戴在頭上，鬼鬼公仔笑嘻嘻：變身小熊鬼鬼啦！', interactFeedback: '「小熊耳仔帽，可愛嗎？」' },
+    {
+      id: 'c1', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '去商店揀靚新衫', titleEn: 'Picking Out Pretty Clothes',
+      theme: 'clothes-shop', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🛍️', hintText: '點一點揀新衫！', hintEn: 'Pick an outfit!',
+      text: '來到服裝店，好多漂亮小衣服！鬼鬼公仔左挑挑、右挑挑：「呢件好靚呀！」',
+      speechText: '來到服裝店，好多漂亮小衣服！鬼鬼公仔左挑挑、右挑挑：呢件好靚呀！',
+      interactFeedback: '「揀到最鍾意嘅新衫啦！」',
+      textEn: 'At the clothes shop, there are so many cute outfits! Ghostie looks left and right: "This one is neat!"',
+      speechEn: 'At the clothes shop, there are so many cute outfits! Ghostie looks left and right: This one is neat!',
+      feedbackEn: '"Found my favorite new outfit!"'
+    },
+    {
+      id: 'c2', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '穿上星星小上衣', titleEn: 'Wearing a Starry Shirt',
+      theme: 'clothes-shirt', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '👕', hintText: '點一點穿新衫！', hintEn: 'Put on the shirt!',
+      text: '新上衣有黃色小星星，鬼鬼公仔伸出小手穿袖子：「一二三，穿好啦！」',
+      speechText: '新上衣有黃色小星星，鬼鬼公仔伸出小手穿袖子：一二三，穿好啦！',
+      interactFeedback: '「星星上衣閃令令！」',
+      textEn: 'The new shirt has yellow stars! Ghostie slips arms into the sleeves: "One, two, three, all on!"',
+      speechEn: 'The new shirt has yellow stars! Ghostie slips arms into the sleeves: One, two, three, all on!',
+      feedbackEn: '"Shiny yellow stars on my new shirt!"'
+    },
+    {
+      id: 'c3', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '自己拉起小褲子', titleEn: 'Pulling Up Little Pants',
+      theme: 'clothes-pants', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '👖', hintText: '點一點穿褲仔！', hintEn: 'Pull up pants!',
+      text: '坐下來套進小褲子，雙手往上拉一拉！鬼鬼公仔笑嘻嘻：「我自己穿好啦！」',
+      speechText: '坐下來套進小褲子，雙手往上拉一拉！鬼鬼公仔笑嘻嘻：我自己穿好啦！',
+      interactFeedback: '「自己穿褲仔，好叻呀！」',
+      textEn: 'Sitting down, Ghostie steps into the pants and pulls them up: "I dressed myself!"',
+      speechEn: 'Sitting down, Ghostie steps into the pants and pulls them up: I dressed myself!',
+      feedbackEn: '"I pulled my pants up all by myself!"'
+    },
+    {
+      id: 'c4', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '暖暖毛衣抱抱身', titleEn: 'Warm Huggy Sweater',
+      theme: 'clothes-sweater', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🧶', hintText: '點一點摸毛衣！', hintEn: 'Touch the sweater!',
+      text: '毛線毛衣軟綿綿，好像媽媽抱抱一樣暖！鬼鬼公仔轉個圈：「好舒服呀！」',
+      speechText: '毛線毛衣軟綿綿，好像媽媽抱抱一樣暖！鬼鬼公仔轉個圈：好舒服呀！',
+      interactFeedback: '「軟綿綿，好暖和呀！」',
+      textEn: 'The soft knit sweater feels like a warm hug! Ghostie spins around: "So cozy and soft!"',
+      speechEn: 'The soft knit sweater feels like a warm hug! Ghostie spins around: So cozy and soft!',
+      feedbackEn: '"Soft and warm just like a hug!"'
+    },
+    {
+      id: 'c5', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '新波鞋吱吱叫', titleEn: 'Squeaky New Sneakers',
+      theme: 'street-walk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #F59E0B 100%)',
+      hintEmoji: '👟', hintText: '點一點踩新鞋！', hintEn: 'Hop in sneakers!',
+      text: '穿上藍色新波鞋，走一步「吱吱」，跳一步「吱吱」！鬼鬼公仔蹦蹦跳！',
+      speechText: '穿上藍色新波鞋，走一步吱吱，跳一步吱吱！鬼鬼公仔蹦蹦跳！',
+      interactFeedback: '「新波鞋好彈跳呀！」',
+      textEn: 'In blue new sneakers, step and hop go squeak, squeak! Ghostie bounces happily along.',
+      speechEn: 'In blue new sneakers, step and hop go squeak, squeak! Ghostie bounces happily along.',
+      feedbackEn: '"Squeak, squeak! My new sneakers bounce!"'
+    },
+    {
+      id: 'c6', category: '👕 買新衣服', categoryEn: '👕 New Clothes',
+      title: '戴上小熊遮陽帽', titleEn: 'Cute Little Bear Hat',
+      theme: 'clothes-hat', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #FBBF24 100%)',
+      hintEmoji: '🧢', hintText: '點一點戴小帽！', hintEn: 'Wear the bear hat!',
+      text: '戴上可愛小熊帽，出門不怕大太陽！鬼鬼公仔照照鏡子：「靚仔晒！」',
+      speechText: '戴上可愛小熊帽，出門不怕大太陽！鬼鬼公仔照照鏡子：靚仔晒！',
+      interactFeedback: '「小熊帽好可愛呀！」',
+      textEn: 'With a cute bear sun hat on, Ghostie checks the mirror: "Looking so cute!"',
+      speechEn: 'With a cute bear sun hat on, Ghostie checks the mirror: Looking so cute!',
+      feedbackEn: '"My little bear hat is so adorable!"'
+    },
 
     // 五、吃不同食物主題（第 27 - 33 篇）
-    { id: 'f1', category: '🍎 吃不同食物', title: '香噴噴白飯與紅蘿蔔', theme: 'eat-full', bgGradient: 'linear-gradient(180deg, #FFEAD1 0%, #FFD7A3 62%, #F5B763 62%, #E89D3C 100%)', hintEmoji: '🍚', hintText: '點一點吃白飯！', text: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，鬼鬼公仔食得津津有味！', speechText: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，鬼鬼公仔食得津津有味！', interactFeedback: '「嚼呀嚼，紅蘿蔔好甜呀！」' },
-    { id: 'f2', category: '🍎 吃不同食物', title: '咕嚕咕嚕喝牛奶', theme: 'food-milk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🥛', hintText: '點一點喝牛奶！', text: '雙手捧起牛奶杯，「咕嚕咕嚕」大口喝，嘴邊留下一圈白鬍子，真有趣！', speechText: '雙手捧起牛奶杯，咕嚕咕嚕大口喝，嘴邊留下一圈白鬍子，真有趣！', interactFeedback: '「咕嚕咕嚕，飲牛奶快高長大！」' },
-    { id: 'f3', category: '🍎 吃不同食物', title: '脆卜卜紅蘋果', theme: 'street-shop', bgGradient: 'linear-gradient(180deg, #FFF0D6 0%, #FFE0AD 64%, #F3C47E 64%, #E2A856 100%)', hintEmoji: '🍎', hintText: '點一點咬蘋果！', text: '洗乾淨紅彤彤的大蘋果，「咔嚓」咬一口，又脆又甜好多汁！', speechText: '洗乾淨紅彤彤的大蘋果，咔嚓咬一口，又脆又甜好多汁！', interactFeedback: '「咔嚓！紅蘋果好爽脆！」' },
-    { id: 'f4', category: '🍎 吃不同食物', title: '剝開黃澄澄香蕉', theme: 'food-banana', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍌', hintText: '點一點剝香蕉！', text: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，鬼鬼公仔好鍾意！', speechText: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，鬼鬼公仔好鍾意！', interactFeedback: '「軟綿綿，香蕉好香甜！」' },
-    { id: 'f5', category: '🍎 吃不同食物', title: '綠油油西蘭花小樹', theme: 'food-broccoli', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🥦', hintText: '點一點吃菜菜！', text: '西蘭花像綠色小樹林！鬼鬼公仔勇敢咬一口：「嘩，小樹菜菜好好食喎！」', speechText: '西蘭花像綠色小樹林！鬼鬼公仔勇敢咬一口：嘩，小樹菜菜好好食喎！', interactFeedback: '「我食菜菜，身體最健康！」' },
-    { id: 'f6', category: '🍎 吃不同食物', title: '吸溜吸溜吃麵條', theme: 'food-noodles', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🍜', hintText: '點一點吃麵麵！', text: '長長麵條在碗裡，「吸溜——」吃進肚仔裡，還有滑溜溜的雞蛋真美味！', speechText: '長長麵條在碗裡，吸溜吃進肚仔裡，還有滑溜溜的雞蛋真美味！', interactFeedback: '「吸溜——暖笠笠麵麵真好味！」' },
-    { id: 'f7', category: '🍎 吃不同食物', title: '喝水擦嘴真乾淨', theme: 'eat', bgGradient: 'linear-gradient(180deg, #FFE8C2 0%, #FFD596 62%, #F6B965 62%, #ECA142 100%)', hintEmoji: '💧', hintText: '點一點喝清水！', text: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，鬼鬼公仔把碗裡飯粒吃光光！', speechText: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，鬼鬼公仔把碗裡飯粒吃光光！', interactFeedback: '「飯粒食光光，嘴巴擦乾淨！」' },
+    {
+      id: 'f1', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '一口白飯一口紅蘿蔔', titleEn: 'Rice and Sweet Carrots',
+      theme: 'eat', bgGradient: 'linear-gradient(180deg, #FFF3D1 0%, #FFE2A8 64%, #F7BD65 64%, #ECA444 100%)',
+      hintEmoji: '👆', hintText: '點一點餵食！', hintEn: 'Tap to feed!',
+      text: '肚仔餓「咕嚕咕嚕」響！鬼鬼公仔坐定定吃白飯和紅蘿蔔：「好香好好食！」',
+      speechText: '肚仔餓咕嚕咕嚕響！鬼鬼公仔坐定定吃白飯和紅蘿蔔：好香好好食！',
+      interactFeedback: '「咬咬咬，紅蘿蔔好甜呀！」',
+      textEn: 'Tummy rumbles! Ghostie sits nicely eating rice and carrots: "Yummy, yummy!"',
+      speechEn: 'Tummy rumbles! Ghostie sits nicely eating rice and carrots: Yummy, yummy!',
+      feedbackEn: '"Crunch, munch! Carrots are so sweet!"'
+    },
+    {
+      id: 'f2', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '咕嚕咕嚕喝牛奶', titleEn: 'Gulp Gulp Drinking Milk',
+      theme: 'food-milk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🥛', hintText: '點一點喝牛奶！', hintEn: 'Drink the milk!',
+      text: '雙手捧起小杯子，慢慢喝白滑牛奶！「咕嚕咕嚕」喝光光，長高高！',
+      speechText: '雙手捧起小杯子，慢慢喝白滑牛奶！咕嚕咕嚕喝光光，長高高！',
+      interactFeedback: '「喝牛奶，骨頭強壯又長高！」',
+      textEn: 'Holding the cup with two hands, Ghostie sips cool white milk to grow big and strong!',
+      speechEn: 'Holding the cup with two hands, Ghostie sips cool white milk to grow big and strong!',
+      feedbackEn: '"Milk helps me grow tall and strong!"'
+    },
+    {
+      id: 'f3', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '紅彤彤大蘋果', titleEn: 'Crunch a Red Apple',
+      theme: 'street-shop', bgGradient: 'linear-gradient(180deg, #FEE2E2 0%, #FECACA 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🍎', hintText: '點一點咬蘋果！', hintEn: 'Bite the apple!',
+      text: '洗乾淨紅彤彤蘋果，「咔嚓」咬一口，甜甜脆脆真多汁！鬼鬼公仔笑瞇瞇！',
+      speechText: '洗乾淨紅彤彤蘋果，咔嚓咬一口，甜甜脆脆真多汁！鬼鬼公仔笑瞇瞇！',
+      interactFeedback: '「咔嚓！蘋果好甜呀！」',
+      textEn: 'A shiny red apple goes crunch! Sweet and juicy, making Ghostie smile wide.',
+      speechEn: 'A shiny red apple goes crunch! Sweet and juicy, making Ghostie smile wide.',
+      feedbackEn: '"Crunch! That red apple is so juicy!"'
+    },
+    {
+      id: 'f4', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '黃澄澄香甜香蕉', titleEn: 'Peel a Yellow Banana',
+      theme: 'food-banana', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🍌', hintText: '點一點剝香蕉！', hintEn: 'Peel banana!',
+      text: '像小船一樣的黃香蕉，剝開白白果肉吃一口！鬼鬼公仔說：「香蕉軟綿綿！」',
+      speechText: '像小船一樣的黃香蕉，剝開白白果肉吃一口！鬼鬼公仔說：香蕉軟綿綿！',
+      interactFeedback: '「香蕉香噴噴，好味！」',
+      textEn: 'Peel the yellow banana boat and take a soft bite! Ghostie says: "Sweet and soft!"',
+      speechEn: 'Peel the yellow banana boat and take a soft bite! Ghostie says: Sweet and soft!',
+      feedbackEn: '"Bananas smell so sweet and yummy!"'
+    },
+    {
+      id: 'f5', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '吃掉綠油油西蘭花', titleEn: 'Little Green Broccoli Trees',
+      theme: 'food-broccoli', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🥦', hintText: '點一點吃小樹！', hintEn: 'Eat mini trees!',
+      text: '西蘭花像一棵綠色小花椰菜樹！鬼鬼公仔一口吃掉小樹：「我係健康小勇士！」',
+      speechText: '西蘭花像一棵綠色小花椰菜樹！鬼鬼公仔一口吃掉小樹：我係健康小勇士！',
+      interactFeedback: '「吃綠色小樹，身體健康！」',
+      textEn: 'Broccoli looks like little green trees! Ghostie takes a bite: "Healthy and strong!"',
+      speechEn: 'Broccoli looks like little green trees! Ghostie takes a bite: Healthy and strong!',
+      feedbackEn: '"Eating green trees keeps me healthy!"'
+    },
+    {
+      id: 'f6', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '吸溜吸溜吃麵條', titleEn: 'Slurp Yummy Noodles',
+      theme: 'food-noodles', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FDBA74 100%)',
+      hintEmoji: '🍜', hintText: '點一點吃麵麵！', hintEn: 'Eat noodles!',
+      text: '湯麵暖笠笠，鬼鬼公仔用叉子捲起小麵條，吹涼再吃：「吸溜，好味！」',
+      speechText: '湯麵暖笠笠，鬼鬼公仔用叉子捲起小麵條，吹涼再吃：吸溜，好味！',
+      interactFeedback: '「吹涼涼先食，唔會辣親嘴！」',
+      textEn: 'Blow gently to cool the warm noodles, then twirl and eat: "Slurp, so tasty!"',
+      speechEn: 'Blow gently to cool the warm noodles, then twirl and eat: Slurp, so tasty!',
+      feedbackEn: '"Blowing cool first so my mouth stays happy!"'
+    },
+    {
+      id: 'f7', category: '🍎 吃不同食物', categoryEn: '🍎 Yummy Foods',
+      title: '喝口水擦擦嘴', titleEn: 'Sip Water and Wipe Mouth',
+      theme: 'eat-full', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '💧', hintText: '點一點喝清水！', hintEn: 'Sip water!',
+      text: '吃飽飽喝一口清涼開水，拿小毛巾擦擦嘴巴！鬼鬼公仔摸摸圓圓肚皮：「飽啦！」',
+      speechText: '吃飽飽喝一口清涼開水，拿小毛巾擦擦嘴巴！鬼鬼公仔摸摸圓圓肚皮：飽啦！',
+      interactFeedback: '「食飽飽，肚仔圓滾滾！」',
+      textEn: 'All full! Ghostie sips fresh water and wipes the mouth clean: "My tummy is full!"',
+      speechEn: 'All full! Ghostie sips fresh water and wipes the mouth clean: My tummy is full!',
+      feedbackEn: '"Sip of water and clean face—all full!"'
+    },
 
     // 六、分享食物主題（第 34 - 39 篇）
-    { id: 'sh1', category: '🍪 分享食物', title: '曲奇餅乾一人一半', theme: 'share-cookie', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #F59E0B 100%)', hintEmoji: '🍪', hintText: '點一點分曲奇！', text: '香脆曲奇餅「咔嚓」掰成兩半，一塊給好朋友，一塊自己吃，分享真開心！', speechText: '香脆曲奇餅咔嚓掰成兩半，一塊給好朋友，一塊自己吃，分享真開心！', interactFeedback: '「一人一半，曲奇特別甜！」' },
-    { id: 'sh2', category: '🍪 分享食物', title: '請小兔吃紅草莓', theme: 'share-berry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🍓', hintText: '點一點送草莓！', text: '籃子裡有好多紅草莓，鬼鬼公仔遞一顆給小兔子：「請你吃甜甜草莓！」', speechText: '籃子裡有好多紅草莓，鬼鬼公仔遞一顆給小兔子：請你吃甜甜草莓！', interactFeedback: '「小兔話多謝你呀！」' },
-    { id: 'sh3', category: '🍪 分享食物', title: '切開大西瓜大家吃', theme: 'share-melon', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FECACA 64%, #FCA5A5 100%)', hintEmoji: '🍉', hintText: '點一點分西瓜！', text: '圓圓大西瓜切成一塊塊，你一塊、我一塊，大家圍在一起吃西瓜笑哈哈！', speechText: '圓圓大西瓜切成一塊塊，你一塊、我一塊，大家圍在一起吃西瓜笑哈哈！', interactFeedback: '「大西瓜好涼快，大家一齊食！」' },
-    { id: 'sh4', category: '🍪 分享食物', title: '排隊拿小蛋糕', theme: 'share-cake', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FBCFE8 64%, #F9A8D4 100%)', hintEmoji: '🧁', hintText: '點一點分蛋糕！', text: '茶點時間到了！鬼鬼公仔不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', speechText: '茶點時間到了！鬼鬼公仔不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', interactFeedback: '「禮讓分享，大家都開心！」' },
-    { id: 'sh5', category: '🍪 分享食物', title: '餵爸爸吃一粒提子', theme: 'share-grape', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🍇', hintText: '點一點餵爸爸！', text: '紫葡萄圓溜溜，鬼鬼公仔拿一顆放進爸爸嘴裡：「爸爸辛苦了，請吃葡萄！」', speechText: '紫葡萄圓溜溜，鬼鬼公仔拿一顆放進爸爸嘴裡：爸爸辛苦了，請吃葡萄！', interactFeedback: '「爸爸笑到見牙唔見眼！」' },
-    { id: 'sh6', category: '🍪 分享食物', title: '草地野餐齊齊享', theme: 'share-picnic', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🧺', hintText: '點一點開野餐！', text: '鋪開格子野餐墊，擺出三文治同果汁，鬼鬼公仔跟朋友仔一起分享真快樂！', speechText: '鋪開格子野餐墊，擺出三文治同果汁，鬼鬼公仔跟朋友仔一起分享真快樂！', interactFeedback: '「好野一齊分享最開心！」' },
+    {
+      id: 'sh1', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '香脆曲奇一人一半', titleEn: 'Sharing Crispy Cookies',
+      theme: 'share-cookie', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🍪', hintText: '點一點分曲奇！', hintEn: 'Share cookies!',
+      text: '鬼鬼公仔有兩塊香脆曲奇，分一塊給好朋友：「一齊吃曲奇，好開心！」',
+      speechText: '鬼鬼公仔有兩塊香脆曲奇，分一塊給好朋友：一齊吃曲奇，好開心！',
+      interactFeedback: '「分享曲奇，快樂加倍！」',
+      textEn: 'Ghostie has crispy cookies and shares one with a friend: "Sharing cookies is fun!"',
+      speechEn: 'Ghostie has crispy cookies and shares one with a friend: Sharing cookies is fun!',
+      feedbackEn: '"Sharing cookies makes snack time double fun!"'
+    },
+    {
+      id: 'sh2', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '請小兔吃紅草莓', titleEn: 'Sweet Strawberries for Bunny',
+      theme: 'share-berry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🍓', hintText: '點一點請小兔！', hintEn: 'Offer berry!',
+      text: '酸酸甜甜紅草莓，鬼鬼公仔捧到小兔面前：「小白兔，請你吃草莓！」',
+      speechText: '酸酸甜甜紅草莓，鬼鬼公仔捧到小兔面前：小白兔，請你吃草莓！',
+      interactFeedback: '「小白兔話多謝鬼鬼公仔！」',
+      textEn: 'Ghostie holds a sweet red strawberry for Little Bunny: "Here is a berry for you!"',
+      speechEn: 'Ghostie holds a sweet red strawberry for Little Bunny: Here is a berry for you!',
+      feedbackEn: '"Little Bunny hops and says thank you!"'
+    },
+    {
+      id: 'sh3', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '清涼大西瓜大家吃', titleEn: 'Cool Watermelon to Share',
+      theme: 'share-melon', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF9C3 64%, #FEF08A 100%)',
+      hintEmoji: '🍉', hintText: '點一點吃西瓜！', hintEn: 'Share melon!',
+      text: '夏天吃西瓜最消暑！紅紅果肉甜津津，大家坐埋一齊吃：「真清涼呀！」',
+      speechText: '夏天吃西瓜最消暑！紅紅果肉甜津津，大家坐埋一齊吃：真清涼呀！',
+      interactFeedback: '「西瓜甜甜好清涼！」',
+      textEn: 'Sweet red watermelon cools everyone down on a sunny day. Everyone enjoys a slice!',
+      speechEn: 'Sweet red watermelon cools everyone down on a sunny day. Everyone enjoys a slice!',
+      feedbackEn: '"Sweet, juicy watermelon is so cool!"'
+    },
+    {
+      id: 'sh4', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '排隊領取小蛋糕', titleEn: 'Waiting in Line for Cake',
+      theme: 'share-cake', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🧁', hintText: '點一點分蛋糕！', hintEn: 'Get a cupcake!',
+      text: '生日派對有小蛋糕，鬼鬼公仔乖乖排隊不推擠，拿到蛋糕說聲：「謝謝！」',
+      speechText: '生日派對有小蛋糕，鬼鬼公仔乖乖排隊不推擠，拿到蛋糕說聲：謝謝！',
+      interactFeedback: '「乖乖排隊，有禮貌嘅好孩子！」',
+      textEn: 'Waiting patiently in line for a cupcake, Ghostie smiles and says: "Thank you!"',
+      speechEn: 'Waiting patiently in line for a cupcake, Ghostie smiles and says: Thank you!',
+      feedbackEn: '"Waiting nicely in line is so polite!"'
+    },
+    {
+      id: 'sh5', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '餵爸爸吃甜葡萄', titleEn: 'Feeding Daddy Sweet Grapes',
+      theme: 'share-grape', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🍇', hintText: '點一點餵爸爸！', hintEn: 'Feed Daddy!',
+      text: '紫亮亮小葡萄好甜呀！鬼鬼公仔拿起一顆遞給爸爸：「爸爸張開口，啊——！」',
+      speechText: '紫亮亮小葡萄好甜呀！鬼鬼公仔拿起一顆遞給爸爸：爸爸張開口，啊！',
+      interactFeedback: '「爸爸食得好開心呀！」',
+      textEn: 'Ghostie offers a sweet purple grape to Daddy: "Open wide, Daddy, ahh!"',
+      speechEn: 'Ghostie offers a sweet purple grape to Daddy: Open wide, Daddy, ahh!',
+      feedbackEn: '"Daddy loves the sweet grape!"'
+    },
+    {
+      id: 'sh6', category: '🍪 分享食物', categoryEn: '🍪 Sharing Food',
+      title: '草地野餐好快樂', titleEn: 'Happy Picnic on the Grass',
+      theme: 'share-picnic', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #BBF7D0 64%, #4ADE80 100%)',
+      hintEmoji: '🧺', hintText: '點一點開野餐！', hintEn: 'Open picnic!',
+      text: '鋪好野餐墊，三文治、水果排排坐！鬼鬼公仔和家人朋友一起分享美食！',
+      speechText: '鋪好野餐墊，三文治、水果排排坐！鬼鬼公仔和家人朋友一起分享美食！',
+      interactFeedback: '「草地野餐，笑聲處處！」',
+      textEn: 'On a blanket on the grass, sandwiches and fruit are laid out to share with family!',
+      speechEn: 'On a blanket on the grass, sandwiches and fruit are laid out to share with family!',
+      feedbackEn: '"Picnic time on the green grass!"'
+    },
 
     // 七、認識新朋友主題（第 40 - 44 篇）
-    { id: 'fr1', category: '🤝 認識新朋友', title: '你好！我是鬼鬼公仔', theme: 'friend-hello', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '公園裡遇到新朋友，鬼鬼公仔走上前笑著說：「你好！我叫鬼鬼公仔，一齊玩呀！」', speechText: '公園裡遇到新朋友，鬼鬼公仔走上前笑著說：你好！我叫鬼鬼公仔，一齊玩呀！', interactFeedback: '「你好呀！好高興認識你！」' },
-    { id: 'fr2', category: '🤝 認識新朋友', title: '輪流玩滑梯', theme: 'friend-slide', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🛝', hintText: '點一點滑下來！', text: '滑梯好好玩！你滑一次，我滑一次，鬼鬼公仔和新朋友排隊輪流「咻——」滑下來！', speechText: '滑梯好好玩！你滑一次，我滑一次，鬼鬼公仔和新朋友排隊輪流咻滑下來！', interactFeedback: '「咻——排隊輪流玩真開心！」' },
-    { id: 'fr3', category: '🤝 認識新朋友', title: '你推我接玩皮球', theme: 'friend-ball', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '⚽', hintText: '點一點滾皮球！', text: '彩色大皮球滾過來，鬼鬼公仔接住再輕輕推回去，和新朋友笑得咯咯響！', speechText: '彩色大皮球滾過來，鬼鬼公仔接住再輕輕推回去，和新朋友笑得咯咯響！', interactFeedback: '「接住啦！再推畀你！」' },
-    { id: 'fr4', category: '🤝 認識新朋友', title: '朋友跌倒扶一扶', theme: 'friend-help', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '💛', hintText: '點一點扶起朋友！', text: '新朋友不小心跌倒了，鬼鬼公仔趕快伸出小手扶起他：「唔痛唔痛，吹吹氣！」', speechText: '新朋友不小心跌倒了，鬼鬼公仔趕快伸出小手扶起他：唔痛唔痛，吹吹氣！', interactFeedback: '「呼呼吹吹氣，好朋友互相關心！」' },
-    { id: 'fr5', category: '🤝 認識新朋友', title: '手牽手轉圈跳舞', theme: 'friend-dance', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🎶', hintText: '點一點轉圈圈！', text: '好朋友手牽手，左搖搖、右擺擺，轉個圈圈拍拍手，我們都是好朋友！', speechText: '好朋友手牽手，左搖搖、右擺擺，轉個圈圈拍拍手，我們都是好朋友！', interactFeedback: '「手牽手，我們是好朋友！」' },
+    {
+      id: 'fr1', category: '🤝 認識新朋友', categoryEn: '🤝 New Friends',
+      title: '笑瞇瞇打招呼', titleEn: 'Friendly Hello with a Smile',
+      theme: 'friend-hello', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '👋', hintText: '點一點說你好！', hintEn: 'Say hello!',
+      text: '公園裡遇到小熊，鬼鬼公仔笑瞇瞇揮揮手：「你好呀，我係鬼鬼公仔，想同你玩！」',
+      speechText: '公園裡遇到小熊，鬼鬼公仔笑瞇瞇揮揮手：你好呀，我係鬼鬼公仔，想同你玩！',
+      interactFeedback: '「你好呀，我哋做朋友啦！」',
+      textEn: 'At the park, Ghostie waves with a smile to Little Bear: "Hello! Want to play?"',
+      speechEn: 'At the park, Ghostie waves with a smile to Little Bear: Hello! Want to play!',
+      feedbackEn: '"Hello, new friend! Let us play!"'
+    },
+    {
+      id: 'fr2', category: '🤝 認識新朋友', categoryEn: '🤝 New Friends',
+      title: '排隊輪流玩滑梯', titleEn: 'Taking Turns on the Slide',
+      theme: 'friend-slide', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🛝', hintText: '點一點溜滑梯！', hintEn: 'Take turns!',
+      text: '溜滑梯「嗖——」溜下來好刺激！鬼鬼公仔等朋友溜完再輪流玩，好守規矩！',
+      speechText: '溜滑梯嗖溜下來好刺激！鬼鬼公仔等朋友溜完再輪流玩，好守規矩！',
+      interactFeedback: '「輪流玩，大家一齊開心！」',
+      textEn: 'Whoosh down the slide! Ghostie waits for a friend to finish before taking a turn.',
+      speechEn: 'Whoosh down the slide! Ghostie waits for a friend to finish before taking a turn.',
+      feedbackEn: '"Taking turns makes playtime fair and fun!"'
+    },
+    {
+      id: 'fr3', category: '🤝 認識新朋友', categoryEn: '🤝 New Friends',
+      title: '滾一滾彩色皮球', titleEn: 'Rolling a Colorful Ball',
+      theme: 'friend-ball', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #86EFAC 100%)',
+      hintEmoji: '⚽', hintText: '點一點滾皮球！', hintEn: 'Roll the ball!',
+      text: '「咕嚕嚕」把皮球滾過去，朋友再滾回來！鬼鬼公仔拍手笑：「接到皮球啦！」',
+      speechText: '咕嚕嚕把皮球滾過去，朋友再滾回來！鬼鬼公仔拍手笑：接到皮球啦！',
+      interactFeedback: '「咕嚕嚕，皮球滾過來啦！」',
+      textEn: 'Roll the ball back and forth! Ghostie claps and laughs: "Caught the ball!"',
+      speechEn: 'Roll the ball back and forth! Ghostie claps and laughs: Caught the ball!',
+      feedbackEn: '"Roll it here, roll it there!"'
+    },
+    {
+      id: 'fr4', category: '🤝 認識新朋友', categoryEn: '🤝 New Friends',
+      title: '跌倒了輕輕扶起來', titleEn: 'Helping a Friend Up',
+      theme: 'friend-help', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🤗', hintText: '點一點扶朋友！', hintEn: 'Help friend up!',
+      text: '新朋友不小心跌倒了，鬼鬼公仔走過去伸出小手：「唔使驚，我扶你起身！」',
+      speechText: '新朋友不小心跌倒了，鬼鬼公仔走過去伸出小手：唔使驚，我扶你起身！',
+      interactFeedback: '「好朋友互相幫忙，最棒啦！」',
+      textEn: 'When a friend tumbles, Ghostie reaches out a gentle hand: "It is okay, I will help!"',
+      speechEn: 'When a friend tumbles, Ghostie reaches out a gentle hand: It is okay, I will help!',
+      feedbackEn: '"Helping friends up is so kind!"'
+    },
+    {
+      id: 'fr5', category: '🤝 認識新朋友', categoryEn: '🤝 New Friends',
+      title: '手牽手轉圈圈跳舞', titleEn: 'Dancing Hand in Hand',
+      theme: 'friend-dance', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '💃', hintText: '點一點跳跳舞！', hintEn: 'Dance together!',
+      text: '音樂響起啦！鬼鬼公仔和新朋友手牽手，左搖搖、右擺擺，開心跳起舞！',
+      speechText: '音樂響起啦！鬼鬼公仔和新朋友手牽手，左搖搖、右擺擺，開心跳起舞！',
+      interactFeedback: '「左搖搖、右擺擺，真開心！」',
+      textEn: 'Music plays! Holding hands with new friends, Ghostie sways left and right and dances!',
+      speechEn: 'Music plays! Holding hands with new friends, Ghostie sways left and right and dances!',
+      feedbackEn: '"Sway left, sway right, dancing together!"'
+    },
 
     // 八、親親家人主題（第 45 - 50 篇）
-    { id: 'fm1', category: '❤️ 親親家人', title: '親親媽媽錫一啖', theme: 'family-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '😘', hintText: '點一點親親媽媽！', text: '媽媽每天照顧我好溫柔！鬼鬼公仔撲進媽媽懷裡，「啾」一聲親親媽媽臉頰：「我愛媽媽！」', speechText: '媽媽每天照顧我好溫柔！鬼鬼公仔撲進媽媽懷裡，啾一聲親親媽媽臉頰：我愛媽媽！', interactFeedback: '「啾！媽媽我好愛你！」' },
-    { id: 'fm2', category: '❤️ 親親家人', title: '抱抱爸爸舉高高', theme: 'family-dad', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #60A5FA 100%)', hintEmoji: '🤗', hintText: '點一點抱抱爸爸！', text: '爸爸放工回來了！鬼鬼公仔張開雙手抱緊爸爸，「啾」一聲親親爸爸：「爸爸抱抱！」', speechText: '爸爸放工回來了！鬼鬼公仔張開雙手抱緊爸爸，啾一聲親親爸爸：爸爸抱抱！', interactFeedback: '「啾！爸爸大抱抱好溫暖！」' },
-    { id: 'fm3', category: '❤️ 親親家人', title: '替爺爺嫲嫲捶捶背', theme: 'family-grand', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🥰', hintText: '點一點捶捶背！', text: '小拳頭「咚咚咚」幫爺爺嫲嫲輕輕捶背，再親親爺爺嫲嫲，逗得他們笑開懷！', speechText: '小拳頭咚咚咚幫爺爺嫲嫲輕輕捶背，再親親爺爺嫲嫲，逗得他們笑開懷！', interactFeedback: '「咚咚咚，爺爺嫲嫲最錫我！」' },
-    { id: 'fm4', category: '❤️ 親親家人', title: '洗澡香噴噴換睡衣', theme: 'bath', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 60%, #7BD7FF 60%, #52C4F7 100%)', hintEmoji: '🫧', hintText: '點一點篤泡泡！', text: '玩了一整天，爸爸媽媽幫鬼鬼公仔洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', speechText: '玩了一整天，爸爸媽媽幫鬼鬼公仔洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', interactFeedback: '「洗白白香噴噴，好舒服呀！」' },
-    { id: 'fm5', category: '❤️ 親親家人', title: '一家人說晚安故事', theme: 'pajamas', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '📖', hintText: '點一點聽故事！', text: '睡前爸爸媽媽陪在床邊說故事，鬼鬼公仔親親爸爸、親親媽媽：「大家晚安！」', speechText: '睡前爸爸媽媽陪在床邊說故事，鬼鬼公仔親親爸爸、親親媽媽：大家晚安！', interactFeedback: '「親親爸爸媽媽，晚安！」' },
-    { id: 'fm6', category: '❤️ 親親家人', title: '晚安瞓覺甜甜夢', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '💤', hintText: '點一點聽搖籃曲！', text: '呼……呼……鬼鬼公仔蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', speechText: '呼，呼，鬼鬼公仔蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', interactFeedback: '「呼……晚安，做個甜甜嘅好夢！」' },
+    {
+      id: 'fm1', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '錫錫媽媽好幸福', titleEn: 'Sweet Kisses for Mommy',
+      theme: 'family-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FFF1F2 64%, #FFE4E6 100%)',
+      hintEmoji: '😘', hintText: '點一點錫錫媽媽！', hintEn: 'Kiss Mommy!',
+      text: '媽媽每天照顧鬼鬼公仔，鬼鬼公仔走過去「波」一聲錫錫媽媽：「媽媽我愛你！」',
+      speechText: '媽媽每天照顧鬼鬼公仔，鬼鬼公仔走過去波一聲錫錫媽媽：媽媽我愛你！',
+      interactFeedback: '「波！錫錫媽媽，好幸福呀！」',
+      textEn: 'Ghostie gives Mommy a big smooch: "Mwah! I love you, Mommy!"',
+      speechEn: 'Ghostie gives Mommy a big smooch: Mwah! I love you, Mommy!',
+      feedbackEn: '"Mwah! Sweet kisses make Mommy smile!"'
+    },
+    {
+      id: 'fm2', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '飛撲抱抱大爸爸', titleEn: 'Big Bear Hug for Daddy',
+      theme: 'family-dad', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #EFF6FF 64%, #DBEAFE 100%)',
+      hintEmoji: '🫂', hintText: '點一點抱抱爸爸！', hintEn: 'Hug Daddy!',
+      text: '爸爸下班返屋企啦！鬼鬼公仔張開雙手抱緊爸爸：「爸爸抱抱，舉高高！」',
+      speechText: '爸爸下班返屋企啦！鬼鬼公仔張開雙手抱緊爸爸：爸爸抱抱，舉高高！',
+      interactFeedback: '「爸爸抱抱，好溫暖呀！」',
+      textEn: 'Daddy is home! Ghostie opens arms wide for a warm hug: "Big hug, Daddy!"',
+      speechEn: 'Daddy is home! Ghostie opens arms wide for a warm hug: Big hug, Daddy!',
+      feedbackEn: '"Daddy hugs are big and warm!"'
+    },
+    {
+      id: 'fm3', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '幫爺爺嫲嫲捶捶背', titleEn: 'Gentle Back Pat for Grandma',
+      theme: 'family-grand', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFFBEB 64%, #FEF3C7 100%)',
+      hintEmoji: '捶', hintText: '點一點幫嫲嫲捶背！', hintEn: 'Pat Grandma!',
+      text: '鬼鬼公仔用小拳頭輕輕幫嫲嫲捶背：「咚咚咚，嫲嫲舒服嗎？」嫲嫲笑得好開心！',
+      speechText: '鬼鬼公仔用小拳頭輕輕幫嫲嫲捶背：咚咚咚，嫲嫲舒服嗎？嫲嫲笑得好開心！',
+      interactFeedback: '「咚咚咚，乖孫好貼心！」',
+      textEn: 'With gentle little fists, Ghostie pats Grandma’s back: "Pat, pat, feel good?"',
+      speechEn: 'With gentle little fists, Ghostie pats Grandma’s back: Pat, pat, feel good?',
+      feedbackEn: '"Gentle pat, pat for Grandma!"'
+    },
+    {
+      id: 'fm4', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '洗香香泡泡浴', titleEn: 'Splish Splash Bubble Bath',
+      theme: 'bath', bgGradient: 'linear-gradient(180deg, #DFF4FF 0%, #BFE8FF 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '🫧', hintText: '點一點篤泡泡！', hintEn: 'Pop bubbles!',
+      text: '嘩啦啦，好多白泡泡！鬼鬼公仔洗洗手、搓搓腳，洗得香噴噴又乾淨！',
+      speechText: '嘩啦啦，好多白泡泡！鬼鬼公仔洗洗手、搓搓腳，洗得香噴噴又乾淨！',
+      interactFeedback: '「波波破啦！香噴噴好乾淨！」',
+      textEn: 'Splish splash, so many fluffy bubbles! Ghostie washes hands and feet squeaky clean.',
+      speechEn: 'Splish splash, so many fluffy bubbles! Ghostie washes hands and feet squeaky clean.',
+      feedbackEn: '"Pop! Clean and smelling fresh!"'
+    },
+    {
+      id: 'fm5', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '蓋好被被聽故事', titleEn: 'Bedtime Story Under Blankets',
+      theme: 'bedtime', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)',
+      hintEmoji: '🧸', hintText: '點一點抱小熊！', hintEn: 'Hug teddy bear!',
+      text: '月亮公公升起來了，星星閃亮亮。鬼鬼公仔抱抱小熊，蓋好被被聽晚安故事！',
+      speechText: '月亮公公升起來了，星星閃亮亮。鬼鬼公仔抱抱小熊，蓋好被被聽晚安故事！',
+      interactFeedback: '「抱住小熊，聽故事好安心！」',
+      textEn: 'Tucked under the blanket with Teddy, Ghostie listens to a cozy bedtime story.',
+      speechEn: 'Tucked under the blanket with Teddy, Ghostie listens to a cozy bedtime story.',
+      feedbackEn: '"Cozy under the blanket with Teddy!"'
+    },
+    {
+      id: 'fm6', category: '❤️ 親親家人', categoryEn: '❤️ Loving Family',
+      title: '甜甜夢鄉晚安瞓覺', titleEn: 'Sweet Dreams, Good Night',
+      theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #25335E 64%, #314275 64%, #1F2B4D 100%)',
+      hintEmoji: '😴', hintText: '點一點說晚安！', hintEn: 'Say good night!',
+      text: '呼……呼……鬼鬼公仔合上眼睛，進入甜甜夢鄉。祝你發個好夢，晚安！',
+      speechText: '呼，呼，鬼鬼公仔合上眼睛，進入甜甜夢鄉。祝你發個好夢，晚安！',
+      interactFeedback: '「噓……小聲啲，鬼鬼公仔瞓覺啦，晚安！」',
+      textEn: 'Shh... Ghostie closes eyes and drifts into sweet dreams. Good night, sleep tight!',
+      speechEn: 'Shh, Ghostie closes eyes and drifts into sweet dreams. Good night, sleep tight!',
+      feedbackEn: '"Shh... Sweet dreams, good night!"'
+    },
 
     // 九、吃零食主題（第 51 - 58 篇）
-    { id: 'sn1', category: '🍿 吃零食', title: '茶點時間吃小餅乾', theme: 'snack-biscuit', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🍘', hintText: '點一點咬餅乾！', text: '下午茶時間到啦！鬼鬼公仔洗淨小手拿塊動物小餅乾，「咔嚓咔嚓」真香脆！', speechText: '下午茶時間到啦！鬼鬼公仔洗淨小手拿塊動物小餅乾，咔嚓咔嚓真香脆！', interactFeedback: '「咔嚓咔嚓，小鬼餅乾好好食！」' },
-    { id: 'sn2', category: '🍿 吃零食', title: '甜甜乳酪舔一舔', theme: 'snack-yogurt', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🥄', hintText: '點一點舀乳酪！', text: '拿著小匙羹「舀一舀」，酸酸甜甜白乳酪，鬼鬼公仔吃得嘴角沾滿小白點！', speechText: '拿著小匙羹舀一舀，酸酸甜甜白乳酪，鬼鬼公仔吃得嘴角沾滿小白點！', interactFeedback: '「酸酸甜甜，乳酪好滑溜呀！」' },
-    { id: 'sn3', category: '🍿 吃零食', title: '香脆米餅卜卜響', theme: 'snack-cracker', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍘', hintText: '點一點咬米餅！', text: '圓圓米餅拿在手，「卜卜脆」咬一口，入口即化好味道，鬼鬼公仔笑嘻嘻！', speechText: '圓圓米餅拿在手，卜卜脆咬一口，入口即化好味道，鬼鬼公仔笑嘻嘻！', interactFeedback: '「卜卜脆！米餅香噴噴！」' },
-    { id: 'sn4', category: '🍿 吃零食', title: '冰涼涼果凍布丁', theme: 'snack-pudding', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FBCFE8 64%, #F472B6 100%)', hintEmoji: '🍮', hintText: '點一點搖布丁！', text: '黃澄澄的雞蛋布丁「ㄉㄨㄞ ㄉㄨㄞ」搖呀搖，挖一小口放進嘴，滑溜溜真開心！', speechText: '黃澄澄的雞蛋布丁搖呀搖，挖一小口放進嘴，滑溜溜真開心！', interactFeedback: '「搖呀搖，布丁好滑溜！」' },
-    { id: 'sn5', category: '🍿 吃零食', title: '小葡萄乾一粒粒', theme: 'snack-raisin', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🍇', hintText: '點一點捏葡萄乾！', text: '用小手指一粒一粒捏起葡萄乾放進小嘴巴，甜滋滋像小糖果，練習小手好靈活！', speechText: '用小手指一粒一粒捏起葡萄乾放進小嘴巴，甜滋滋像小糖果，練習小手好靈活！', interactFeedback: '「一粒兩粒，甜滋滋好好食！」' },
-    { id: 'sn6', category: '🍿 吃零食', title: '暖暖烤紅薯真香甜', theme: 'snack-potato', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🍠', hintText: '點一點吹吹氣！', text: '剛烤好的紅薯熱騰騰，鬼鬼公仔「呼呼」吹涼再咬一口，軟糯香甜暖肚仔！', speechText: '剛烤好的紅薯熱騰騰，鬼鬼公仔呼呼吹涼再咬一口，軟糯香甜暖肚仔！', interactFeedback: '「呼呼吹涼先食，好甜呀！」' },
-    { id: 'sn7', category: '🍿 吃零食', title: '咬咬玉米粒甜津津', theme: 'snack-corn', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '🌽', hintText: '點一點啃玉米！', text: '金黃色玉米棒一排排，鬼鬼公仔「哢滋哢滋」啃一圈，滿口玉米香真滿足！', speechText: '金黃色玉米棒一排排，鬼鬼公仔哢滋哢滋啃一圈，滿口玉米香真滿足！', interactFeedback: '「金黃玉米粒，甜津津好好味！」' },
-    { id: 'sn8', category: '🍿 吃零食', title: '零食吃適量刷刷牙', theme: 'snack-brush', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🪥', hintText: '點一點漱漱口！', text: '零食好吃唔貪多，吃完喝口水「咕嚕咕嚕」漱漱口，保護白白小牙齒！', speechText: '零食好吃唔貪多，吃完喝口水咕嚕咕嚕漱漱口，保護白白小牙齒！', interactFeedback: '「咕嚕咕嚕漱口，牙齒白雪雪！」' },
+    {
+      id: 'sn1', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '可愛動物小餅乾', titleEn: 'Cute Animal Crackers',
+      theme: 'snack-biscuit', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🍘', hintText: '點一點吃餅乾！', hintEn: 'Eat crackers!',
+      text: '小碟子裡有小熊、小狗形狀餅乾！鬼鬼公仔數一數再吃：「脆卜卜，好香呀！」',
+      speechText: '小碟子裡有小熊、小狗形狀餅乾！鬼鬼公仔數一數再吃：脆卜卜，好香呀！',
+      interactFeedback: '「脆卜卜，動物餅乾好可愛！」',
+      textEn: 'Little bear and puppy crackers on the plate! Ghostie counts them and munches: "Crunchy!"',
+      speechEn: 'Little bear and puppy crackers on the plate! Ghostie counts them and munches: Crunchy!',
+      feedbackEn: '"Crunchy little animal crackers!"'
+    },
+    {
+      id: 'sn2', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '白滑原味小乳酪', titleEn: 'Creamy Plain Yogurt',
+      theme: 'snack-yogurt', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF9C3 64%, #FEF08A 100%)',
+      hintEmoji: '🥄', hintText: '點一點挖乳酪！', hintEn: 'Scoop yogurt!',
+      text: '冰涼白滑乳酪，鬼鬼公仔拿小湯匙輕輕舀一口：「酸酸甜甜，好好食！」',
+      speechText: '冰涼白滑乳酪，鬼鬼公仔拿小湯匙輕輕舀一口：酸酸甜甜，好好食！',
+      interactFeedback: '「白滑乳酪，一口接一口！」',
+      textEn: 'With a little spoon, Ghostie scoops cool creamy yogurt: "Tangy and sweet!"',
+      speechEn: 'With a little spoon, Ghostie scoops cool creamy yogurt: Tangy and sweet!',
+      feedbackEn: '"Smooth and creamy yogurt bites!"'
+    },
+    {
+      id: 'sn3', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '鬆化無添加米餅', titleEn: 'Light Puffed Rice Cakes',
+      theme: 'snack-cracker', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🍪', hintText: '點一點咬米餅！', hintEn: 'Bite rice cake!',
+      text: '圓圓白米餅在嘴裡輕輕化開，鬼鬼公仔坐好慢慢咬：「米香好清甜！」',
+      speechText: '圓圓白米餅在嘴裡輕輕化開，鬼鬼公仔坐好慢慢咬：米香好清甜！',
+      interactFeedback: '「慢慢咬，米餅好鬆化！」',
+      textEn: 'Round white rice cakes melt gently in Ghostie’s mouth. Light and sweet!',
+      speechEn: 'Round white rice cakes melt gently in Ghostie’s mouth. Light and sweet!',
+      feedbackEn: '"Chewing slowly—rice cakes are so light!"'
+    },
+    {
+      id: 'sn4', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '嫩滑雞蛋小布丁', titleEn: 'Jiggly Egg Pudding',
+      theme: 'snack-pudding', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FDE68A 64%, #FFEDD5 64%, #FDBA74 100%)',
+      hintEmoji: '🍮', hintText: '點一點搖布丁！', hintEn: 'Jiggle pudding!',
+      text: '黃澄澄雞蛋布丁「晃呀晃」像跳舞！鬼鬼公仔舀一匙：「好嫩滑，好似雲朵！」',
+      speechText: '黃澄澄雞蛋布丁晃呀晃像跳舞！鬼鬼公仔舀一匙：好嫩滑，好似雲朵！',
+      interactFeedback: '「布丁晃呀晃，好得意！」',
+      textEn: 'The yellow egg pudding jiggles like a dance! Ghostie takes a spoonful: "Soft like a cloud!"',
+      speechEn: 'The yellow egg pudding jiggles like a dance! Ghostie takes a spoonful: Soft like a cloud!',
+      feedbackEn: '"Jiggle, jiggle! Smooth like a cloud!"'
+    },
+    {
+      id: 'sn5', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '一顆一顆吃葡萄乾', titleEn: 'Counting Sweet Raisins',
+      theme: 'snack-raisin', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🍇', hintText: '點一點數葡萄乾！', hintEn: 'Count raisins!',
+      text: '小小葡萄乾甜甜的，鬼鬼公仔用手指夾起一顆：「一粒、兩粒，唔貪心！」',
+      speechText: '小小葡萄乾甜甜的，鬼鬼公仔用手指夾起一顆：一粒、兩粒，唔貪心！',
+      interactFeedback: '「一粒一粒慢慢食，最乖啦！」',
+      textEn: 'Ghostie picks up tiny sweet raisins one by one with little fingers: "One, two, nice and easy!"',
+      speechEn: 'Ghostie picks up tiny sweet raisins one by one with little fingers: One, two, nice and easy!',
+      feedbackEn: '"One sweet raisin at a time!"'
+    },
+    {
+      id: 'sn6', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '暖笠笠烤甜紅薯', titleEn: 'Warm Baked Sweet Potato',
+      theme: 'snack-potato', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🍠', hintText: '點一點吃紅薯！', hintEn: 'Eat sweet potato!',
+      text: '烤得香噴噴的甜紅薯，吹涼後金黃綿密！鬼鬼公仔笑瞇瞇：「好甜好暖呀！」',
+      speechText: '烤得香噴噴的甜紅薯，吹涼後金黃綿密！鬼鬼公仔笑瞇瞇：好甜好暖呀！',
+      interactFeedback: '「甜紅薯好香甜呀！」',
+      textEn: 'Golden baked sweet potato, cooled just right, tastes warm and sweet. Ghostie smiles!',
+      speechEn: 'Golden baked sweet potato, cooled just right, tastes warm and sweet. Ghostie smiles!',
+      feedbackEn: '"Warm, golden sweet potato is so yummy!"'
+    },
+    {
+      id: 'sn7', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '金黃玉米棒啃啃啃', titleEn: 'Nibbling Golden Corn on the Cob',
+      theme: 'snack-corn', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🌽', hintText: '點一點啃玉米！', hintEn: 'Nibble corn!',
+      text: '排排整齊金黃玉米粒，鬼鬼公仔雙手捧著啃：「啃啃啃，玉米好甜脆！」',
+      speechText: '排排整齊金黃玉米粒，鬼鬼公仔雙手捧著啃：啃啃啃，玉米好甜脆！',
+      interactFeedback: '「啃啃啃，玉米粒好甜！」',
+      textEn: 'Holding the corn cob with both hands, Ghostie nibbles the rows of sweet yellow kernels!',
+      speechEn: 'Holding the corn cob with both hands, Ghostie nibbles the rows of sweet yellow kernels!',
+      feedbackEn: '"Nibble, nibble on sweet golden corn!"'
+    },
+    {
+      id: 'sn8', category: '🍿 吃零食', categoryEn: '🍿 Snack Time',
+      title: '吃完點心漱漱口', titleEn: 'Swish and Rinse After Snacks',
+      theme: 'snack-brush', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🪥', hintText: '點一點漱漱口！', hintEn: 'Rinse mouth!',
+      text: '吃飽點心不留渣，鬼鬼公仔含一口水「咕嚕咕嚕」漱口，小牙齒白白淨淨！',
+      speechText: '吃飽點心不留渣，鬼鬼公仔含一口水咕嚕咕嚕漱口，小牙齒白白淨淨！',
+      interactFeedback: '「咕嚕漱口，牙齒亮晶晶！」',
+      textEn: 'After snack time, Ghostie swishes water to keep little teeth clean and bright!',
+      speechEn: 'After snack time, Ghostie swishes water to keep little teeth clean and bright!',
+      feedbackEn: '"Swish and rinse for shiny clean teeth!"'
+    },
 
     // 十、玩玩具主題（第 59 - 66 篇）
-    { id: 'ty1', category: '🧸 玩玩具', title: '小汽車嘟嘟跑得快', theme: 'toy-car', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🏎️', hintText: '點一點推車仔！', text: '推一推紅色小賽車，「咻——」沿著地板向前衝！鬼鬼公仔飄著追：「車車快跑！」', speechText: '推一推紅色小賽車，咻沿著地板向前衝！鬼鬼公仔飄著追：車車快跑！', interactFeedback: '「咻——小汽車衝呀！」' },
-    { id: 'ty2', category: '🧸 玩玩具', title: '拍拍小鼓咚咚咚', theme: 'toy-drum', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🥁', hintText: '點一點敲小鼓！', text: '小手拍拍玩具鼓，「咚咚咚、咚咚咚」，鬼鬼公仔跟著節奏搖搖頭真開心！', speechText: '小手拍拍玩具鼓，咚咚咚、咚咚咚，鬼鬼公仔跟著節奏搖搖頭真開心！', interactFeedback: '「咚咚咚！我是小小鼓手！」' },
-    { id: 'ty3', category: '🧸 玩玩具', title: '形狀積木入洞洞', theme: 'toy-shape', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🔷', hintText: '點一點配形狀！', text: '圓形、三角形、正方形，找對洞洞「咚」一聲放進去！鬼鬼公仔拍拍手：「放啱啦！」', speechText: '圓形、三角形、正方形，找對洞洞咚一聲放進去！鬼鬼公仔拍拍手：放啱啦！', interactFeedback: '「圓形三角形，全部放啱晒！」' },
-    { id: 'ty4', category: '🧸 玩玩具', title: '抱抱毛絨小兔子', theme: 'toy-bunny', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '🐰', hintText: '點一點抱兔仔！', text: '長耳朵小兔子軟綿綿，鬼鬼公仔輕輕摸摸牠的頭：「兔仔乖乖，我抱抱你！」', speechText: '長耳朵小兔子軟綿綿，鬼鬼公仔輕輕摸摸牠的頭：兔仔乖乖，我抱抱你！', interactFeedback: '「兔仔軟綿綿，錫錫你！」' },
-    { id: 'ty5', category: '🧸 玩玩具', title: '搖搖木馬前後晃', theme: 'toy-horse', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🐴', hintText: '點一點搖木馬！', text: '坐上小木馬捉緊扶手，前搖搖、後晃晃，「駕——駕——」鬼鬼公仔笑哈哈！', speechText: '坐上小木馬捉緊扶手，前搖搖、後晃晃，駕駕鬼鬼公仔笑哈哈！', interactFeedback: '「前搖搖後晃晃，真好玩！」' },
-    { id: 'ty6', category: '🧸 玩玩具', title: '套圈圈一二三四五', theme: 'toy-rings', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '⭕', hintText: '點一點套圈圈！', text: '大圈圈放下面，小圈圈放上面，一、二、三、四、五，疊成一座彩虹塔！', speechText: '大圈圈放下面，小圈圈放上面，一、二、三、四、五，疊成一座彩虹塔！', interactFeedback: '「一二三四五，疊成彩虹塔！」' },
-    { id: 'ty7', category: '🧸 玩玩具', title: '吹泡泡飛滿天', theme: 'toy-bubbles', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🫧', hintText: '點一點吹泡泡！', text: '「呼——」輕輕一吹，好多七彩泡泡飛上天！鬼鬼公仔飄起來：「波！篤穿大泡泡！」', speechText: '呼，輕輕一吹，好多七彩泡泡飛上天！鬼鬼公仔飄起來：波！篤穿大泡泡！', interactFeedback: '「波！篤穿七彩泡泡啦！」' },
-    { id: 'ty8', category: '🧸 玩玩具', title: '玩完玩具自己執', theme: 'toy-box', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDBA74 64%, #F59E0B 100%)', hintEmoji: '📦', hintText: '點一點收玩具！', text: '玩完玩具要回家，小汽車放左邊，積木放右邊，鬼鬼公仔自己收拾好整齊！', speechText: '玩完玩具要回家，小汽車放左邊，積木放右邊，鬼鬼公仔自己收拾好整齊！', interactFeedback: '「玩具返屋企，我最識執整齊！」' },
+    {
+      id: 'ty1', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '布魯姆小賽車出發', titleEn: 'Vroom! Little Race Car',
+      theme: 'toy-car', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #E2E8F0 64%, #CBD5E1 100%)',
+      hintEmoji: '🏎️', hintText: '點一點推小車！', hintEn: 'Push race car!',
+      text: '紅色小賽車在地板上「布魯姆」滑過去！鬼鬼公仔趴在地上推車，好開心！',
+      speechText: '紅色小賽車在地板上布魯姆滑過去！鬼鬼公仔趴在地上推車，好開心！',
+      interactFeedback: '「布魯姆！小賽車跑得好快！」',
+      textEn: 'The red race car zooms across the floor! Ghostie pushes it along and giggles.',
+      speechEn: 'The red race car zooms across the floor! Ghostie pushes it along and giggles.',
+      feedbackEn: '"Vroom, vroom! Zoom goes the race car!"'
+    },
+    {
+      id: 'ty2', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '咚咚咚敲打小鼓', titleEn: 'Boom Boom Little Drum',
+      theme: 'toy-drum', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🥁', hintText: '點一點敲小鼓！', hintEn: 'Tap the drum!',
+      text: '拿起小鼓棒輕輕敲，「咚、咚、咚！」鬼鬼公仔跟著節奏搖身體：「好熱鬧！」',
+      speechText: '拿起小鼓棒輕輕敲，咚，咚，咚！鬼鬼公仔跟著節奏搖身體：好熱鬧！',
+      interactFeedback: '「咚咚咚！小小鼓手登場！」',
+      textEn: 'Tap, tap, boom! Ghostie holds the drumstick and wiggles to the beat.',
+      speechEn: 'Tap, tap, boom! Ghostie holds the drumstick and wiggles to the beat.',
+      feedbackEn: '"Boom, boom! Little drummer having fun!"'
+    },
+    {
+      id: 'ty3', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '形狀積木找洞洞', titleEn: 'Shape Sorter Matching',
+      theme: 'toy-shape', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🔷', hintText: '點一點配對積木！', hintEn: 'Match shapes!',
+      text: '圓圓球、三角形、小星星，找找對應的洞洞放進去！「答對啦！」鬼鬼公仔拍手！',
+      speechText: '圓圓球、三角形、小星星，找找對應的洞洞放進去！答對啦！鬼鬼公仔拍手！',
+      interactFeedback: '「搵啱形狀啦，好叻呀！」',
+      textEn: 'Circles, triangles, and stars fit into matching holes! Ghostie claps: "It fits!"',
+      speechEn: 'Circles, triangles, and stars fit into matching holes! Ghostie claps: It fits!',
+      feedbackEn: '"Found the matching shape! Clever!"'
+    },
+    {
+      id: 'ty4', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '抱抱毛絨小兔兔', titleEn: 'Cuddling Fluffy Bunny',
+      theme: 'toy-bunny', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FFF1F2 64%, #FFE4E6 100%)',
+      hintEmoji: '🐰', hintText: '點一點抱小兔！', hintEn: 'Hug bunny!',
+      text: '長耳朵毛絨小兔好軟好可愛！鬼鬼公仔輕輕抱住小兔：「兔兔，一齊玩！」',
+      speechText: '長耳朵毛絨小兔好軟好可愛！鬼鬼公仔輕輕抱住小兔：兔兔，一齊玩！',
+      interactFeedback: '「抱住兔兔，軟綿綿好舒服！」',
+      textEn: 'Long-eared plush Bunny is so soft! Ghostie gives a gentle hug: "Let us play, Bunny!"',
+      speechEn: 'Long-eared plush Bunny is so soft! Ghostie gives a gentle hug: Let us play, Bunny!',
+      feedbackEn: '"Soft and cuddly with little Bunny!"'
+    },
+    {
+      id: 'ty5', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '搖搖木馬前後晃', titleEn: 'Rocking on the Wooden Horse',
+      theme: 'toy-horse', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🐴', hintText: '點一點騎木馬！', hintEn: 'Rock the horse!',
+      text: '坐穩搖搖木馬，抓緊小把手，「前晃晃、後晃晃」！鬼鬼公仔像小騎士一樣！',
+      speechText: '坐穩搖搖木馬，抓緊小把手，前晃晃、後晃晃！鬼鬼公仔像小騎士一樣！',
+      interactFeedback: '「前晃晃、後晃晃，駕——！」',
+      textEn: 'Holding tight on the rocking horse, Ghostie rocks back and forth like a little rider!',
+      speechEn: 'Holding tight on the rocking horse, Ghostie rocks back and forth like a little rider!',
+      feedbackEn: '"Back and forth on the rocking horse!"'
+    },
+    {
+      id: 'ty6', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '彩虹套圈圈套套套', titleEn: 'Rainbow Ring Stacker',
+      theme: 'toy-rings', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF9C3 64%, #FEF08A 100%)',
+      hintEmoji: '⭕', hintText: '點一點套圈圈！', hintEn: 'Stack rings!',
+      text: '紅圈圈、黃圈圈、藍圈圈，套上木柱變高塔！鬼鬼公仔專心瞄準：「套中啦！」',
+      speechText: '紅圈圈、黃圈圈、藍圈圈，套上木柱變高塔！鬼鬼公仔專心瞄準：套中啦！',
+      interactFeedback: '「套中啦！彩虹高塔好靚！」',
+      textEn: 'Red, yellow, and blue rings stack onto the post! Ghostie aims carefully: "Got it!"',
+      speechEn: 'Red, yellow, and blue rings stack onto the post! Ghostie aims carefully: Got it!',
+      feedbackEn: '"Rainbow rings stacked up tall!"'
+    },
+    {
+      id: 'ty7', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '吹出圓滾滾大泡泡', titleEn: 'Blowing Floating Bubbles',
+      theme: 'toy-bubbles', bgGradient: 'linear-gradient(180deg, #DFF4FF 0%, #BFE8FF 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🫧', hintText: '點一點吹泡泡！', hintEn: 'Blow bubbles!',
+      text: '「呼——」吹出好多圓滾滾泡泡，在陽光下閃閃發光！鬼鬼公仔追著泡泡笑哈哈！',
+      speechText: '呼，吹出好多圓滾滾泡泡，在陽光下閃閃發光！鬼鬼公仔追著泡泡笑哈哈！',
+      interactFeedback: '「泡泡飛高高，波一聲破啦！」',
+      textEn: 'Blow gently and shiny bubbles float in the sun! Ghostie chases them and laughs.',
+      speechEn: 'Blow gently and shiny bubbles float in the sun! Ghostie chases them and laughs.',
+      feedbackEn: '"Floating bubbles shimmer in the sun!"'
+    },
+    {
+      id: 'ty8', category: '🧸 玩玩具', categoryEn: '🧸 Play Toys',
+      title: '玩完放回玩具箱', titleEn: 'Toys Back in the Toy Box',
+      theme: 'toy-box', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '📦', hintText: '點一點收玩具！', hintEn: 'Pack toy box!',
+      text: '玩具玩累了要回家睡覺！鬼鬼公仔把積木、小車放回玩具箱，房間變整齊！',
+      speechText: '玩具玩累了要回家睡覺！鬼鬼公仔把積木、小車放回玩具箱，房間變整齊！',
+      interactFeedback: '「玩具箱執好啦，整整齊齊！」',
+      textEn: 'Playtime is over! Ghostie puts blocks and cars back in the toy box so the room is neat.',
+      speechEn: 'Playtime is over! Ghostie puts blocks and cars back in the toy box so the room is neat.',
+      feedbackEn: '"Toy box packed neat and tidy!"'
+    },
 
     // 十一、煮飯主題（第 67 - 73 篇）
-    { id: 'ck1', category: '🍳 煮飯', title: '戴上小圍裙做大廚', theme: 'cook-apron', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '👨‍🍳', hintText: '點一點戴廚師帽！', text: '繫好小圍裙，戴起白色廚師帽，鬼鬼公仔雙手叉腰：「今日我做小小廚師！」', speechText: '繫好小圍裙，戴起白色廚師帽，鬼鬼公仔雙手叉腰：今日我做小小廚師！', interactFeedback: '「小小廚師準備好開工啦！」' },
-    { id: 'ck2', category: '🍳 煮飯', title: '嘩啦嘩啦洗菜菜', theme: 'cook-wash', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '🥬', hintText: '點一點洗青菜！', text: '打開水龍頭「嘩啦啦」，把綠油油的青菜洗得乾乾淨淨，準備下鍋煮飯囉！', speechText: '打開水龍頭嘩啦啦，把綠油油的青菜洗得乾乾淨淨，準備下鍋煮飯囉！', interactFeedback: '「嘩啦啦，菜菜洗得白白淨！」' },
-    { id: 'ck3', category: '🍳 煮飯', title: '敲敲雞蛋打入碗', theme: 'cook-egg', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🥚', hintText: '點一點打雞蛋！', text: '「叩叩」輕輕敲開雞蛋殼，「咕嚕」滑出黃澄澄的蛋黃，拿起筷子攪一攪！', speechText: '叩叩輕輕敲開雞蛋殼，咕嚕滑出黃澄澄的蛋黃，拿起筷子攪一攪！', interactFeedback: '「叩叩！金黃蛋黃滑出嚟啦！」' },
-    { id: 'ck4', category: '🍳 煮飯', title: '拿大湯匙攪拌湯湯', theme: 'cook-soup', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🍲', hintText: '點一點攪湯湯！', text: '大湯鍋裡「咕嘟咕嘟」冒熱氣，有玉米同紅蘿蔔，鬼鬼公仔拿大木匙輕輕攪一攪！', speechText: '大湯鍋裡咕嘟咕嘟冒熱氣，有玉米同紅蘿蔔，鬼鬼公仔拿大木匙輕輕攪一攪！', interactFeedback: '「咕嘟咕嘟，香噴噴蔬菜湯！」' },
-    { id: 'ck5', category: '🍳 煮飯', title: '搓搓麵團做小饅頭', theme: 'cook-dough', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🥟', hintText: '點一點搓麵團！', text: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆圓滾滾的可愛小饅頭！', speechText: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆圓滾滾的可愛小饅頭！', interactFeedback: '「搓呀搓，變成可愛小饅頭！」' },
-    { id: 'ck6', category: '🍳 煮飯', title: '小心爐火唔好摸', theme: 'cook-safe', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '🔥', hintText: '點一點退後一步！', text: '煮飯爐頭熱呼呼，鬼鬼公仔記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', speechText: '煮飯爐頭熱呼呼，鬼鬼公仔記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', interactFeedback: '「爐火好熱，企遠少少最安全！」' },
-    { id: 'ck7', category: '🍳 煮飯', title: '香噴噴飯菜上桌囉', theme: 'cook-serve', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍽️', hintText: '點一點端飯菜！', text: '叮咚！美味晚餐煮好啦！鬼鬼公仔幫忙擺好小匙羹：「爸爸媽媽請開餐！」', speechText: '叮咚！美味晚餐煮好啦！鬼鬼公仔幫忙擺好小匙羹：爸爸媽媽請開餐！', interactFeedback: '「大家請開餐，好香呀！」' },
+    {
+      id: 'ck1', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '戴上圍裙做小廚師', titleEn: 'Little Chef in an Apron',
+      theme: 'cook-apron', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '👨‍🍳', hintText: '點一點戴圍裙！', hintEn: 'Put on apron!',
+      text: '繫好可愛小圍裙，鬼鬼公仔變身小廚師：「今日煮咩好食嘅餸畀大家呢？」',
+      speechText: '繫好可愛小圍裙，鬼鬼公仔變身小廚師：今日煮咩好食嘅餸畀大家呢？',
+      interactFeedback: '「小廚師準備好啦，開工！」',
+      textEn: 'With a cute apron tied on, Ghostie is a little chef: "What yummy food shall we make?"',
+      speechEn: 'With a cute apron tied on, Ghostie is a little chef: What yummy food shall we make?',
+      feedbackEn: '"Little chef is ready to cook!"'
+    },
+    {
+      id: 'ck2', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '嘩啦嘩啦洗青菜', titleEn: 'Washing Green Veggies',
+      theme: 'cook-wash', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #E0F2FE 64%, #BAE6FD 100%)',
+      hintEmoji: '🥬', hintText: '點一點洗青菜！', hintEn: 'Wash greens!',
+      text: '水龍頭開小小水，鬼鬼公仔一片一片洗綠青菜：「洗乾淨泥沙，煮出來最翠綠！」',
+      speechText: '水龍頭開小小水，鬼鬼公仔一片一片洗綠青菜：洗乾淨泥沙，煮出來最翠綠！',
+      interactFeedback: '「青菜洗得乾乾淨淨！」',
+      textEn: 'Under gentle running water, Ghostie washes each green leaf clean for cooking.',
+      speechEn: 'Under gentle running water, Ghostie washes each green leaf clean for cooking.',
+      feedbackEn: '"Green leaves washed sparkling clean!"'
+    },
+    {
+      id: 'ck3', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '輕輕敲開小雞蛋', titleEn: 'Gently Tapping an Egg',
+      theme: 'cook-egg', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🥚', hintText: '點一點敲雞蛋！', hintEn: 'Tap the egg!',
+      text: '在碗邊輕輕敲一下，蛋殼裂開啦！鬼鬼公仔和爸爸一起煎香噴噴蛋餅！',
+      speechText: '在碗邊輕輕敲一下，蛋殼裂開啦！鬼鬼公仔和爸爸一起煎香噴噴蛋餅！',
+      interactFeedback: '「敲一敲，香噴噴蛋餅快好啦！」',
+      textEn: 'A gentle tap on the bowl cracks the egg shell! Ghostie helps make a yummy omelet.',
+      speechEn: 'A gentle tap on the bowl cracks the egg shell! Ghostie helps make a yummy omelet.',
+      feedbackEn: '"Tap, tap! Yummy eggs cooking!"'
+    },
+    {
+      id: 'ck4', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '攪拌暖暖蔬菜湯', titleEn: 'Stirring Warm Veggie Soup',
+      theme: 'cook-soup', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🍲', hintText: '點一點攪一攪！', hintEn: 'Stir the soup!',
+      text: '鍋裡有紅蘿蔔、玉米和馬鈴薯，鬼鬼公仔拿湯匙輕輕攪一攪：「湯香味飄出來啦！」',
+      speechText: '鍋裡有紅蘿蔔、玉米和馬鈴薯，鬼鬼公仔拿湯匙輕輕攪一攪：湯香味飄出來啦！',
+      interactFeedback: '「蔬菜湯好香呀！」',
+      textEn: 'Carrots, corn, and potatoes simmer in the pot. Ghostie stirs gently: "Smells so good!"',
+      speechEn: 'Carrots, corn, and potatoes simmer in the pot. Ghostie stirs gently: Smells so good!',
+      feedbackEn: '"Warm veggie soup smells delicious!"'
+    },
+    {
+      id: 'ck5', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '搓出圓圓小饅頭', titleEn: 'Rolling Round Steamed Buns',
+      theme: 'cook-dough', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFF7ED 64%, #FFEDD5 100%)',
+      hintEmoji: '🥟', hintText: '點一點搓麵糰！', hintEn: 'Roll the dough!',
+      text: '白白麵糰軟綿綿，鬼鬼公仔用雙手掌心搓一搓：「搓成圓圓小饅頭，蒸熟一定好鬆軟！」',
+      speechText: '白白麵糰軟綿綿，鬼鬼公仔用雙手掌心搓一搓：搓成圓圓小饅頭，蒸熟一定好鬆軟！',
+      interactFeedback: '「搓圓圓，小饅頭好可愛！」',
+      textEn: 'With soft white dough, Ghostie rolls round little buns with both palms!',
+      speechEn: 'With soft white dough, Ghostie rolls round little buns with both palms!',
+      feedbackEn: '"Round and fluffy little buns!"'
+    },
+    {
+      id: 'ck6', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '遠離爐火安全守則', titleEn: 'Staying Safe Near the Stove',
+      theme: 'cook-safe', bgGradient: 'linear-gradient(180deg, #FEE2E2 0%, #FECACA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🔥', hintText: '點一點記安全！', hintEn: 'Stay safe!',
+      text: '爐火和熱鍋燙燙的，鬼鬼公仔站在安全線外看：「唔掂火，唔亂跑，做安全小幫手！」',
+      speechText: '爐火和熱鍋燙燙的，鬼鬼公仔站在安全線外看：唔掂火，唔亂跑，做安全小幫手！',
+      interactFeedback: '「遠離熱爐火，安全最重要！」',
+      textEn: 'Hot stoves and pots stay out of reach. Ghostie watches safely: "No touching fire!"',
+      speechEn: 'Hot stoves and pots stay out of reach. Ghostie watches safely: No touching fire!',
+      feedbackEn: '"Staying safe away from the hot stove!"'
+    },
+    {
+      id: 'ck7', category: '🍳 煮飯', categoryEn: '🍳 Cooking',
+      title: '端菜上桌請開餐', titleEn: 'Time to Eat Together!',
+      theme: 'cook-serve', bgGradient: 'linear-gradient(180deg, #FFF3D1 0%, #FFE2A8 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🍽️', hintText: '點一點請開餐！', hintEn: 'Serve dinner!',
+      text: '菜餚排好在餐桌上，鬼鬼公仔拍拍手笑瞇瞇：「爸爸、媽媽、大家請開餐啦！」',
+      speechText: '菜餚排好在餐桌上，鬼鬼公仔拍拍手笑瞇瞇：爸爸、媽媽、大家請開餐啦！',
+      interactFeedback: '「大家請開餐，一齊食好嘢！」',
+      textEn: 'Dishes are set on the table! Ghostie claps with a smile: "Everyone, time to eat!"',
+      speechEn: 'Dishes are set on the table! Ghostie claps with a smile: Everyone, time to eat!',
+      feedbackEn: '"Dinner is served! Let us enjoy!"'
+    },
 
     // 十二、洗頭主題（第 74 - 79 篇）
-    { id: 'hw1', category: '🧴 洗頭', title: '戴好洗頭帽唔怕水', theme: 'hair-cap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #38BDF8 100%)', hintEmoji: '👑', hintText: '點一點戴洗頭帽！', text: '洗頭時間到！先戴上黃色小皇冠洗頭帽，保護眼睛同耳仔，一滴水都唔會入眼！', speechText: '洗頭時間到！先戴上黃色小皇冠洗頭帽，保護眼睛同耳仔，一滴水都唔會入眼！', interactFeedback: '「戴好洗頭帽，好似小皇冠！」' },
-    { id: 'hw2', category: '🧴 洗頭', title: '溫水淋濕小頭髮', theme: 'hair-water', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 64%, #7BD7FF 64%, #0284C7 100%)', hintEmoji: '🚿', hintText: '點一點淋溫水！', text: '花灑噴出暖笠笠溫水，「沙沙沙」淋濕小頭仔，好似落暖暖小雨！', speechText: '花灑噴出暖笠笠溫水，沙沙沙淋濕小頭仔，好似落暖暖小雨！', interactFeedback: '「暖笠笠溫水，好舒服呀！」' },
-    { id: 'hw3', category: '🧴 洗頭', title: '搓出好多白泡泡', theme: 'hair-foam', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🫧', hintText: '點一點搓泡泡！', text: '擠一點香香洗頭水，雙手「搓搓搓」，頭頂變出一朵大大的白色雲朵泡泡！', speechText: '擠一點香香洗頭水，雙手搓搓搓，頭頂變出一朵大大的白色雲朵泡泡！', interactFeedback: '「頭頂有朵白雲泡泡啦！」' },
-    { id: 'hw4', category: '🧴 洗頭', title: '閉上眼睛沖乾淨', theme: 'hair-rinse', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #3B82F6 100%)', hintEmoji: '😌', hintText: '點一點閉眼睛！', text: '仰起頭仔閉上眼，爸爸媽媽幫忙「嘩啦啦」沖走泡泡，鬼鬼公仔好勇敢唔怕水！', speechText: '仰起頭仔閉上眼，爸爸媽媽幫忙嘩啦啦沖走泡泡，鬼鬼公仔好勇敢唔怕水！', interactFeedback: '「閉起眼睛，我好勇敢唔怕水！」' },
-    { id: 'hw5', category: '🧴 洗頭', title: '大毛巾包頭擦乾乾', theme: 'hair-towel', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🧣', hintText: '點一點擦頭髮！', text: '用厚厚軟綿綿的大毛巾包住頭仔，左擦擦、右抹抹，吸乾水珠珠好清爽！', speechText: '用厚厚軟綿綿的大毛巾包住頭仔，左擦擦、右抹抹，吸乾水珠珠好清爽！', interactFeedback: '「軟綿綿毛巾，擦得好乾爽！」' },
-    { id: 'hw6', category: '🧴 洗頭', title: '吹風機呼呼吹乾爽', theme: 'hair-dry', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '💨', hintText: '點一點吹暖風！', text: '風筒「呼——」吹出暖暖微風，頭仔乾爽蓬鬆，白白鬼鬼閃閃發亮香噴噴！', speechText: '風筒呼吹出暖暖微風，頭仔乾爽蓬鬆，白白鬼鬼閃閃發亮香噴噴！', interactFeedback: '「暖風呼呼吹，鬼鬼香噴噴！」' },
+    {
+      id: 'hr1', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '戴上皇冠洗頭帽', titleEn: 'Crown Bath Visor',
+      theme: 'hair-cap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '👑', hintText: '點一點戴皇冠！', hintEn: 'Wear visor!',
+      text: '戴上軟軟洗頭帽，好像小國王戴皇冠！鬼鬼公仔抬起頭：「洗頭一點都唔怕！」',
+      speechText: '戴上軟軟洗頭帽，好像小國王戴皇冠！鬼鬼公仔抬起頭：洗頭一點都唔怕！',
+      interactFeedback: '「戴好洗頭帽，水花唔會流落眼！」',
+      textEn: 'Wearing a soft bath visor like a little crown, Ghostie lifts the chin: "Not scared at all!"',
+      speechEn: 'Wearing a soft bath visor like a little crown, Ghostie lifts the chin: Not scared at all!',
+      feedbackEn: '"My crown visor keeps water out of my eyes!"'
+    },
+    {
+      id: 'hr2', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '溫溫水花淋頭頂', titleEn: 'Warm Water Shower',
+      theme: 'hair-water', bgGradient: 'linear-gradient(180deg, #DFF4FF 0%, #BFE8FF 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '🚿', hintText: '點一點淋溫水！', hintEn: 'Warm water!',
+      text: '溫溫的花灑水輕輕淋下來，「嘩啦啦」像下小雨！鬼鬼公仔覺得好舒服！',
+      speechText: '溫溫的花灑水輕輕淋下來，嘩啦啦像下小雨！鬼鬼公仔覺得好舒服！',
+      interactFeedback: '「水溫啱啱好，暖笠笠！」',
+      textEn: 'Gentle warm shower water pours like soft rain. Ghostie enjoys the warm sprinkle!',
+      speechEn: 'Gentle warm shower water pours like soft rain. Ghostie enjoys the warm sprinkle!',
+      feedbackEn: '"Warm water feels like gentle rain!"'
+    },
+    {
+      id: 'hr3', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '搓出白雲洗頭泡泡', titleEn: 'Fluffy Shampoo Cloud',
+      theme: 'hair-foam', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '🫧', hintText: '點一點搓泡泡！', hintEn: 'Make bubbles!',
+      text: '塗上溫和洗髮露，指腹輕輕按摩頭皮，「搓搓搓」冒出好多白雲泡泡，好癢好舒服！',
+      speechText: '塗上溫和洗髮露，指腹輕輕按摩頭皮，搓搓搓冒出好多白雲泡泡，好癢好舒服！',
+      interactFeedback: '「頭頂變成白雲啦，好得意！」',
+      textEn: 'With gentle shampoo, soft fingertips massage bubbles like a fluffy cloud on top!',
+      speechEn: 'With gentle shampoo, soft fingertips massage bubbles like a fluffy cloud on top!',
+      feedbackEn: '"A fluffy cloud of shampoo bubbles!"'
+    },
+    {
+      id: 'hr4', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '閉緊眼睛沖乾淨', titleEn: 'Eyes Closed While Rinsing',
+      theme: 'hair-rinse', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #7DD3FC 64%, #38BDF8 100%)',
+      hintEmoji: '💧', hintText: '點一點沖泡泡！', hintEn: 'Rinse clean!',
+      text: '鬼鬼公仔緊緊閉上小眼睛，把白雲泡泡沖得乾乾淨淨！「一二三，泡泡沖走啦！」',
+      speechText: '鬼鬼公仔緊緊閉上小眼睛，把白雲泡泡沖得乾乾淨淨！一二三，泡泡沖走啦！',
+      interactFeedback: '「閉埋眼仔沖乾淨，唔會入眼！」',
+      textEn: 'Eyes squeezed shut, Ghostie rinses all the bubbles away: "One, two, three, all rinsed!"',
+      speechEn: 'Eyes squeezed shut, Ghostie rinses all the bubbles away: One, two, three, all rinsed!',
+      feedbackEn: '"Eyes closed tight while rinsing clean!"'
+    },
+    {
+      id: 'hr5', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '大毛巾包住擦乾乾', titleEn: 'Towel Pat Dry',
+      theme: 'hair-towel', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFFBEB 64%, #FEF3C7 100%)',
+      hintEmoji: '🧣', hintText: '點一點擦頭髮！', hintEn: 'Pat with towel!',
+      text: '拿一條柔軟大毛巾輕輕按壓擦乾頭髮，鬼鬼公仔變成可愛小包頭：「擦乾乾！」',
+      speechText: '拿一條柔軟大毛巾輕輕按壓擦乾頭髮，鬼鬼公仔變成可愛小包頭：擦乾乾！',
+      interactFeedback: '「輕輕印乾，頭髮好香！」',
+      textEn: 'With a soft big towel, Ghostie gently pats hair dry like a cute little turban!',
+      speechEn: 'With a soft big towel, Ghostie gently pats hair dry like a cute little turban!',
+      feedbackEn: '"Gently patted dry with a soft towel!"'
+    },
+    {
+      id: 'hr6', category: '🧴 洗頭', categoryEn: '🧴 Hair Wash',
+      title: '暖風吹吹頭髮鬆', titleEn: 'Warm Air Fluffy Hair',
+      theme: 'hair-dry', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '💨', hintText: '點一點吹暖風！', hintEn: 'Warm blow dry!',
+      text: '吹風機保持安全距離吹暖風，「呼——」頭髮變乾爽又蓬鬆！鬼鬼公仔摸摸頭：「好爽！」',
+      speechText: '吹風機保持安全距離吹暖風，呼，頭髮變乾爽又蓬鬆！鬼鬼公仔摸摸頭：好爽！',
+      interactFeedback: '「頭髮乾晒啦，好蓬鬆！」',
+      textEn: 'At a safe distance, warm air dries hair fluffy and soft. Ghostie touches head: "So fluffy!"',
+      speechEn: 'At a safe distance, warm air dries hair fluffy and soft. Ghostie touches head: So fluffy!',
+      feedbackEn: '"Dry, warm, and super fluffy hair!"'
+    },
 
     // 十三、洗手主題（第 80 - 85 篇）
-    { id: 'hd1', category: '🧼 洗手', title: '回家吃飯前先洗手', theme: 'hand-tap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #0284C7 100%)', hintEmoji: '🚰', hintText: '點一點開水龍頭！', text: '出去玩完返屋企，吃飯之前要記住：捲起袖子開水龍頭，先把小手沖濕濕！', speechText: '出去玩完返屋企，吃飯之前要記住：捲起袖子開水龍頭，先把小手沖濕濕！', interactFeedback: '「捲起袖子，唔會整濕衫！」' },
-    { id: 'hd2', category: '🧼 洗手', title: '唧點洗手液搓泡泡', theme: 'hand-soap', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🧴', hintText: '點一點唧洗手液！', text: '「啪嗒」按一下洗手液，手心對手心搓出好多白泡泡，香噴噴好滑溜！', speechText: '啪嗒按一下洗手液，手心對手心搓出好多白泡泡，香噴噴好滑溜！', interactFeedback: '「好多白泡泡，捉走小細菌！」' },
-    { id: 'hd3', category: '🧼 洗手', title: '手背手指縫搓一搓', theme: 'hand-scrub', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '👐', hintText: '點一點搓手指縫！', text: '搓完手心搓手背，十隻手指交叉搓一搓，大拇指轉圈圈，小細菌全部走光光！', speechText: '搓完手心搓手背，十隻手指交叉搓一搓，大拇指轉圈圈，小細菌全部走光光！', interactFeedback: '「手指縫都搓乾淨，細菌拜拜！」' },
-    { id: 'hd4', category: '🧼 洗手', title: '唱完生日歌沖清水', theme: 'hand-rinse', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #93C5FD 64%, #2563EB 100%)', hintEmoji: '🎶', hintText: '點一點沖走泡泡！', text: '一邊搓手一邊唱兩次生日歌，打開清水「嘩啦啦」把泡泡全部沖乾淨！', speechText: '一邊搓手一邊唱兩次生日歌，打開清水嘩啦啦把泡泡全部沖乾淨！', interactFeedback: '「嘩啦啦，泡泡沖得一乾二淨！」' },
-    { id: 'hd5', category: '🧼 洗手', title: '關緊水龍頭節約用水', theme: 'hand-save', bgGradient: 'linear-gradient(180deg, #ECFCCB 0%, #D9F99D 64%, #BAE6FD 64%, #0284C7 100%)', hintEmoji: '💧', hintText: '點一點關水龍頭！', text: '洗乾淨小手後，記得用力「咔」一聲關緊水龍頭，一滴水都唔浪費！', speechText: '洗乾淨小手後，記得用力咔一聲關緊水龍頭，一滴水都唔浪費！', interactFeedback: '「關緊水龍頭，愛惜水資源！」' },
-    { id: 'hd6', category: '🧼 洗手', title: '小手帕擦乾香噴噴', theme: 'hand-dry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '✨', hintText: '點一點擦乾小手！', text: '拿掛在旁邊的小手帕擦乾小手，聞一聞香噴噴、乾爽爽，準備開餐囉！', speechText: '拿掛在旁邊的小手帕擦乾小手，聞一聞香噴噴、乾爽爽，準備開餐囉！', interactFeedback: '「小手白白淨，香噴噴！」' },
+    {
+      id: 'hw1', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '回家吃飯先洗手', titleEn: 'Wash Hands Before Eating',
+      theme: 'hand-tap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🚰', hintText: '點一點開水龍頭！', hintEn: 'Turn on tap!',
+      text: '玩完回家和吃飯前，鬼鬼公仔先去洗手盆！「開小小水，準備洗手洗手啦！」',
+      speechText: '玩完回家和吃飯前，鬼鬼公仔先去洗手盆！開小小水，準備洗手洗手啦！',
+      interactFeedback: '「返到屋企同食飯前都要洗手！」',
+      textEn: 'After coming home and before meals, Ghostie goes to the sink: "Time to wash hands!"',
+      speechEn: 'After coming home and before meals, Ghostie goes to the sink: Time to wash hands!',
+      feedbackEn: '"Washing hands before eating is a great habit!"'
+    },
+    {
+      id: 'hw2', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '按一下擠出洗手液', titleEn: 'One Pump of Hand Soap',
+      theme: 'hand-soap', bgGradient: 'linear-gradient(180deg, #DFF4FF 0%, #BFE8FF 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🧴', hintText: '點一點擠洗手液！', hintEn: 'Pump soap!',
+      text: '小手按一下洗手液瓶，「噗」一聲擠出香香泡泡，剛剛好不浪費！',
+      speechText: '小手按一下洗手液瓶，噗一聲擠出香香泡泡，剛剛好不浪費！',
+      interactFeedback: '「擠一泵就夠啦，唔浪費！」',
+      textEn: 'One gentle press gives just enough bubbly soap—no waste at all!',
+      speechEn: 'One gentle press gives just enough bubbly soap, no waste at all!',
+      feedbackEn: '"Just one pump of soap is plenty!"'
+    },
+    {
+      id: 'hw3', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '手心手背手指縫', titleEn: 'Palms, Backs, and Fingers',
+      theme: 'hand-scrub', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #DCFCE7 64%, #86EFAC 100%)',
+      hintEmoji: '🫧', hintText: '點一點搓小手！', hintEn: 'Rub little hands!',
+      text: '搓搓手心、搓搓手背、手指交叉洗指縫，連大拇指都洗到！「小細菌快快走開！」',
+      speechText: '搓搓手心、搓搓手背、手指交叉洗指縫，連大拇指都洗到！小細菌快快走開！',
+      interactFeedback: '「手心手背手指縫，洗得好仔細！」',
+      textEn: 'Rub palms, backs of hands, between fingers, and thumbs: "Wash all germs away!"',
+      speechEn: 'Rub palms, backs of hands, between fingers, and thumbs: Wash all germs away!',
+      feedbackEn: '"Palms, backs, and between fingers scrubbed clean!"'
+    },
+    {
+      id: 'hw4', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '唱首兒歌沖清水', titleEn: 'Sing and Rinse with Water',
+      theme: 'hand-rinse', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #E0F2FE 64%, #BAE6FD 100%)',
+      hintEmoji: '💧', hintText: '點一點沖清水！', hintEn: 'Rinse with water!',
+      text: '邊唱快樂歌邊用清水把泡泡沖乾淨，小手變得滑溜溜、亮晶晶！',
+      speechText: '邊唱快樂歌邊用清水把泡泡沖乾淨，小手變得滑溜溜、亮晶晶！',
+      interactFeedback: '「泡泡沖乾淨，小手亮晶晶！」',
+      textEn: 'Singing a happy song, Ghostie rinses bubbles with clear water until hands shine!',
+      speechEn: 'Singing a happy song, Ghostie rinses bubbles with clear water until hands shine!',
+      feedbackEn: '"Rinsed clean while singing a happy song!"'
+    },
+    {
+      id: 'hw5', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '關緊水龍頭省水', titleEn: 'Turn Off Tap to Save Water',
+      theme: 'hand-save', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #E0F2FE 64%, #BAE6FD 100%)',
+      hintEmoji: '🌱', hintText: '點一點關水掣！', hintEn: 'Turn off tap!',
+      text: '洗完手輕輕把水龍頭關緊，不讓水滴滴答答流走！鬼鬼公仔做愛惜水資源好寶寶！',
+      speechText: '洗完手輕輕把水龍頭關緊，不讓水滴滴答答流走！鬼鬼公仔做愛惜水資源好寶寶！',
+      interactFeedback: '「關緊水龍頭，愛惜水資源！」',
+      textEn: 'Ghostie turns the tap off tight so no water drips away. Saving water is smart!',
+      speechEn: 'Ghostie turns the tap off tight so no water drips away. Saving water is smart!',
+      feedbackEn: '"Tap turned off tight to save water!"'
+    },
+    {
+      id: 'hw6', category: '🧼 洗手', categoryEn: '🧼 Hand Wash',
+      title: '小手帕擦乾小手', titleEn: 'Dry Hands with Hanky',
+      theme: 'hand-dry', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FFF7ED 64%, #FFEDD5 100%)',
+      hintEmoji: '✨', hintText: '點一點抹乾手！', hintEn: 'Dry hands!',
+      text: '拿出自己的小手帕把小手擦乾乾！「乾淨小手可以吃東西和畫畫啦！」',
+      speechText: '拿出自己的小手帕把小手擦乾乾！乾淨小手可以吃東西和畫畫啦！',
+      interactFeedback: '「小手乾晒又乾淨，好叻呀！」',
+      textEn: 'Using a little handkerchief, Ghostie dries hands: "Clean hands are ready to eat and draw!"',
+      speechEn: 'Using a little handkerchief, Ghostie dries hands: Clean hands are ready to eat and draw!',
+      feedbackEn: '"Clean, dry hands are ready for fun!"'
+    },
 
     // 十四、看故事書主題（第 86 - 92 篇）
-    { id: 'bk1', category: '📚 看故事書', title: '去圖書角揀本故事書', theme: 'book-pick', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '📚', hintText: '點一點揀故事書！', text: '書架上有好多彩色繪本！鬼鬼公仔挑了一本有小動物封面的大圖畫書！', speechText: '書架上有好多彩色繪本！鬼鬼公仔挑了一本有小動物封面的大圖畫書！', interactFeedback: '「呢本小動物故事書好靚呀！」' },
-    { id: 'bk2', category: '📚 看故事書', title: '輕輕翻頁唔撕書', theme: 'book-flip', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '📖', hintText: '點一點輕輕翻頁！', text: '小手指捏住書角「沙——」輕輕翻一頁，愛護圖書唔撕爛，書本寶寶笑瞇瞇！', speechText: '小手指捏住書角沙輕輕翻一頁，愛護圖書唔撕爛，書本寶寶笑瞇瞇！', interactFeedback: '「輕輕翻頁，我好愛惜書本！」' },
-    { id: 'bk3', category: '📚 看故事書', title: '小手指指認小動物', theme: 'book-point', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🦁', hintText: '點一點認動物！', text: '「呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！」鬼鬼公仔邊指邊學動物叫！', speechText: '呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！鬼鬼公仔邊指邊學動物叫！', interactFeedback: '「獅子吼——長頸鹿脖子長長！」' },
-    { id: 'bk4', category: '📚 看故事書', title: '拉一拉立體機關書', theme: 'book-popup', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #E0E7FF 64%, #818CF8 100%)', hintEmoji: '🎁', hintText: '點一點拉機關！', text: '拉開書頁裡的小機關，「哇！」一隻大恐龍彈出來！鬼鬼公仔驚喜拍拍手！', speechText: '拉開書頁裡的小機關，哇！一隻大恐龍彈出來！鬼鬼公仔驚喜拍拍手！', interactFeedback: '「哇！立體恐龍彈出嚟啦！」' },
-    { id: 'bk5', category: '📚 看故事書', title: '坐在媽媽懷裡聽故事', theme: 'book-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #EC4899 100%)', hintEmoji: '👩‍👦', hintText: '點一點聽媽媽講！', text: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，鬼鬼公仔聽得入迷了！', speechText: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，鬼鬼公仔聽得入迷了！', interactFeedback: '「媽媽講故事好好聽呀！」' },
-    { id: 'bk6', category: '📚 看故事書', title: '學講故事裡的新詞語', theme: 'book-talk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '💬', hintText: '點一點跟著講！', text: '「太陽公公、小花朵、大蘋果！」鬼鬼公仔跟著故事大聲講，越講越清晰！', speechText: '太陽公公、小花朵、大蘋果！鬼鬼公仔跟著故事大聲講，越講越清晰！', interactFeedback: '「我識講好多新詞語啦！」' },
-    { id: 'bk7', category: '📚 看故事書', title: '看完故事放回書架', theme: 'book-shelf', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '✨', hintText: '點一點放好書！', text: '故事講完啦，鬼鬼公仔雙手捧著繪本整齊放回書架：「故事書，下次再睇！」', speechText: '故事講完啦，鬼鬼公仔雙手捧著繪本整齊放回書架：故事書，下次再睇！', interactFeedback: '「書本放整齊，下次再一齊睇！」' },
+    {
+      id: 'bk1', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '圖書角挑本繪本', titleEn: 'Picking a Book in Reading Corner',
+      theme: 'book-pick', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '📚', hintText: '點一點揀繪本！', hintEn: 'Pick a book!',
+      text: '來到安靜溫馨的圖書角，鬼鬼公仔挑了一本色彩繽紛的故事書：「今日睇呢本！」',
+      speechText: '來到安靜溫馨的圖書角，鬼鬼公仔挑了一本色彩繽紛的故事書：今日睇呢本！',
+      interactFeedback: '「揀咗一本好靚嘅故事書！」',
+      textEn: 'In the cozy reading corner, Ghostie picks a colorful picture book: "Let us read this one!"',
+      speechEn: 'In the cozy reading corner, Ghostie picks a colorful picture book: Let us read this one!',
+      feedbackEn: '"Picked a colorful picture book to read!"'
+    },
+    {
+      id: 'bk2', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '輕輕翻頁不撕書', titleEn: 'Turning Pages Gently',
+      theme: 'book-flip', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '📖', hintText: '點一點輕輕翻！', hintEn: 'Turn gently!',
+      text: '鬼鬼公仔用小手指捏住書角，慢慢輕輕翻一頁：「愛惜書本唔整爛，書書會笑！」',
+      speechText: '鬼鬼公仔用小手指捏住書角，慢慢輕輕翻一頁：愛惜書本唔整爛，書書會笑！',
+      interactFeedback: '「輕輕翻頁，愛惜圖書！」',
+      textEn: 'Ghostie holds the corner gently and turns the page slowly to take good care of books.',
+      speechEn: 'Ghostie holds the corner gently and turns the page slowly to take good care of books.',
+      feedbackEn: '"Gentle pages keep our books happy!"'
+    },
+    {
+      id: 'bk3', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '指一指書裡小動物', titleEn: 'Pointing to Animals in the Book',
+      theme: 'book-point', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🦁', hintText: '點一點認動物！', hintEn: 'Spot animals!',
+      text: '書頁上有小貓喵喵、小狗汪汪、小鳥吱吱！鬼鬼公仔指著圖畫大聲叫出來！',
+      speechText: '書頁上有小貓喵喵、小狗汪汪、小鳥吱吱！鬼鬼公仔指著圖畫大聲叫出來！',
+      interactFeedback: '「搵到小動物啦，好得意！」',
+      textEn: 'Meow cat, woof dog, chirp bird! Ghostie points to each picture and makes their sounds.',
+      speechEn: 'Meow cat, woof dog, chirp bird! Ghostie points to each picture and makes their sounds.',
+      feedbackEn: '"Meow, woof, chirp! Found the animals!"'
+    },
+    {
+      id: 'bk4', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '拉一拉立體小機關', titleEn: 'Pulling Pop-Up Book Tabs',
+      theme: 'book-popup', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🦖', hintText: '點一點拉機關！', hintEn: 'Pull pop-up!',
+      text: '「嘩！」立體書頁跳出小恐龍和小花朵！鬼鬼公仔驚喜瞪大眼：「好神奇呀！」',
+      speechText: '嘩！立體書頁跳出小恐龍和小花朵！鬼鬼公仔驚喜瞪大眼：好神奇呀！',
+      interactFeedback: '「立體書跳出嚟啦，好驚喜！」',
+      textEn: 'Pop! A little dinosaur and flowers spring up from the page. Ghostie’s eyes widen: "Magic!"',
+      speechEn: 'Pop! A little dinosaur and flowers spring up from the page. Ghostie’s eyes widen: Magic!',
+      feedbackEn: '"Pop-up surprises make story time exciting!"'
+    },
+    {
+      id: 'bk5', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '窩在媽媽懷裡聽故事', titleEn: 'Snuggled Up with Mommy',
+      theme: 'book-mom', bgGradient: 'linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '👩‍👦', hintText: '點一點聽媽媽講！', hintEn: 'Snuggle & listen!',
+      text: '鬼鬼公仔靠在媽媽懷裡，聽媽媽溫柔講故事，心裡暖暖甜甜的！',
+      speechText: '鬼鬼公仔靠在媽媽懷裡，聽媽媽溫柔講故事，心裡暖暖甜甜的！',
+      interactFeedback: '「靠住媽媽聽故仔，最幸福！」',
+      textEn: 'Snuggled in Mommy’s lap, Ghostie listens to the gentle story with a warm, happy heart.',
+      speechEn: 'Snuggled in Mommy’s lap, Ghostie listens to the gentle story with a warm, happy heart.',
+      feedbackEn: '"Snuggled up listening with Mommy!"'
+    },
+    {
+      id: 'bk6', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '跟著唸出新詞語', titleEn: 'Saying New Words Together',
+      theme: 'book-talk', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '💬', hintText: '點一點學講話！', hintEn: 'Say new words!',
+      text: '「彩虹」、「蝴蝶」、「星星」——鬼鬼公仔跟著唸一遍，詞彙愈來愈多啦！',
+      speechText: '彩虹、蝴蝶、星星——鬼鬼公仔跟著唸一遍，詞彙愈來愈多啦！',
+      interactFeedback: '「又學識新詞語啦，叻叻！」',
+      textEn: '"Rainbow," "butterfly," "star"—Ghostie repeats new words and learns more every day!',
+      speechEn: 'Rainbow, butterfly, star. Ghostie repeats new words and learns more every day!',
+      feedbackEn: '"Learning new words is so much fun!"'
+    },
+    {
+      id: 'bk7', category: '📚 看故事書', categoryEn: '📚 Storybooks',
+      title: '看完放回書架上', titleEn: 'Books Back on the Shelf',
+      theme: 'book-shelf', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '✨', hintText: '點一點放書架！', hintEn: 'Put on shelf!',
+      text: '故事看完了，鬼鬼公仔把書本整整齊齊插回書架：「下次再來翻開你呀！」',
+      speechText: '故事看完了，鬼鬼公仔把書本整整齊齊插回書架：下次再來翻開你呀！',
+      interactFeedback: '「書本放返書架，整齊又乖巧！」',
+      textEn: 'When the story ends, Ghostie slides the book neatly back onto the shelf for next time.',
+      speechEn: 'When the story ends, Ghostie slides the book neatly back onto the shelf for next time.',
+      feedbackEn: '"Book placed neatly back on the shelf!"'
+    },
 
     // 十五、睇電影主題（第 93 - 100 篇）
-    { id: 'mv1', category: '🎬 睇電影', title: '家庭小戲院開幕囉', theme: 'movie-home', bgGradient: 'linear-gradient(180deg, #1E1B4B 0%, #312E81 64%, #4338CA 64%, #1E1B4B 100%)', hintEmoji: '🎬', hintText: '點一點開大電視！', text: '週末親子時間到！拉上窗簾關掉大燈，客廳變成溫馨的家庭小戲院囉！', speechText: '週末親子時間到！拉上窗簾關掉大燈，客廳變成溫馨的家庭小戲院囉！', interactFeedback: '「家庭小戲院準備開場啦！」' },
-    { id: 'mv2', category: '🎬 睇電影', title: '拿著小戲票排隊入場', theme: 'movie-ticket', bgGradient: 'linear-gradient(180deg, #312E81 0%, #4C1D95 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🎟️', hintText: '點一點遞戲票！', text: '鬼鬼公仔拿著爸爸畫的卡通小戲票，「叮咚」檢票入場，坐上軟綿綿大梳化！', speechText: '鬼鬼公仔拿著爸爸畫的卡通小戲票，叮咚檢票入場，坐上軟綿綿大梳化！', interactFeedback: '「我有小戲票，坐定定等開場！」' },
-    { id: 'mv3', category: '🎬 睇電影', title: '香脆爆谷一人一粒', theme: 'movie-popcorn', bgGradient: 'linear-gradient(180deg, #1E293B 0%, #334155 64%, #FEF3C7 64%, #FBBF24 100%)', hintEmoji: '🍿', hintText: '點一點吃爆谷！', text: '捧著小紙杯裝著香甜爆谷，「咔嚓」吃一粒，仲分給爸爸媽媽一齊食！', speechText: '捧著小紙杯裝著香甜爆谷，咔嚓吃一粒，仲分給爸爸媽媽一齊食！', interactFeedback: '「香甜爆谷，爸爸媽媽一齊食！」' },
-    { id: 'mv4', category: '🎬 睇電影', title: '可愛小動物卡通片', theme: 'movie-cartoon', bgGradient: 'linear-gradient(180deg, #1E1B4B 0%, #2E1065 64%, #38BDF8 64%, #0284C7 100%)', hintEmoji: '📺', hintText: '點一點看卡通！', text: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，鬼鬼公仔看得拍手笑！', speechText: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，鬼鬼公仔看得拍手笑！', interactFeedback: '「小企鵝跳舞好得意呀！」' },
-    { id: 'mv5', category: '🎬 睇電影', title: '睇電影細細聲唔嘈喧', theme: 'movie-quiet', bgGradient: 'linear-gradient(180deg, #0F172A 0%, #1E293B 64%, #475569 64%, #334155 100%)', hintEmoji: '🤫', hintText: '點一點細細聲！', text: '電影開場要保持安靜，鬼鬼公仔豎起小手指「噓——」，細細聲講話真有禮貌！', speechText: '電影開場要保持安靜，鬼鬼公仔豎起小手指噓，細細聲講話真有禮貌！', interactFeedback: '「噓——睇戲要細細聲最乖！」' },
-    { id: 'mv6', category: '🎬 睇電影', title: '跟著電影音樂拍拍手', theme: 'movie-music', bgGradient: 'linear-gradient(180deg, #312E81 0%, #5B21B6 64%, #F472B6 64%, #DB2777 100%)', hintEmoji: '🎵', hintText: '點一點打拍子！', text: '電影裡響起歡樂的主題曲，鬼鬼公仔坐在梳化上拍拍手、搖搖腳，開心打節拍！', speechText: '電影裡響起歡樂的主題曲，鬼鬼公仔坐在梳化上拍拍手、搖搖腳，開心打節拍！', interactFeedback: '「拍拍手，電影音樂好好聽！」' },
-    { id: 'mv7', category: '🎬 睇電影', title: '坐定定休息對眼仔', theme: 'movie-eyes', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #334155 64%, #86EFAC 64%, #22C55E 100%)', hintEmoji: '👀', hintText: '點一點眨眨眼！', text: '坐遠少少睇螢幕，電影看完啦，鬼鬼公仔眨眨眼、望望綠色植物休息眼睛！', speechText: '坐遠少少睇螢幕，電影看完啦，鬼鬼公仔眨眨眼、望望綠色植物休息眼睛！', interactFeedback: '「眨眨眼望遠處，保護精靈大眼睛！」' },
-    { id: 'mv8', category: '🎬 睇電影', title: '快樂一天說晚安', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '🌙', hintText: '點一點跟世界說晚安！', text: '100 篇快樂故事陪伴鬼鬼公仔長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', speechText: '一百篇快樂故事陪伴鬼鬼公仔長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', interactFeedback: '「呼……晚安，聽日再一齊玩！」' }
+    {
+      id: 'mv1', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '客廳小戲院開張啦', titleEn: 'Living Room Mini Theater',
+      theme: 'movie-home', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #334155 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🎬', hintText: '點一點開戲院！', hintEn: 'Start theater!',
+      text: '把窗簾拉上，客廳變成溫馨小戲院！鬼鬼公仔坐好：「家庭電影院開張啦！」',
+      speechText: '把窗簾拉上，客廳變成溫馨小戲院！鬼鬼公仔坐好：家庭電影院開張啦！',
+      interactFeedback: '「小戲院準備好，電影開始啦！」',
+      textEn: 'Curtains drawn, the living room turns into a cozy mini theater! "Showtime!"',
+      speechEn: 'Curtains drawn, the living room turns into a cozy mini theater! Showtime!',
+      feedbackEn: '"Welcome to our cozy family movie theater!"'
+    },
+    {
+      id: 'mv2', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '拿著小戲票找座位', titleEn: 'Ticket in Hand, Find a Seat',
+      theme: 'movie-ticket', bgGradient: 'linear-gradient(180deg, #312E81 0%, #4338CA 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🎟️', hintText: '點一點驗戲票！', hintEn: 'Show ticket!',
+      text: '鬼鬼公仔拿著手作小戲票遞給爸爸：「歡迎光臨，請坐中間好位！」',
+      speechText: '鬼鬼公仔拿著手作小戲票遞給爸爸：歡迎光臨，請坐中間好位！',
+      interactFeedback: '「嘟嘟，驗票成功，搵位坐低！」',
+      textEn: 'Holding a paper ticket, Ghostie greets Daddy: "Welcome! Right this way to your seat!"',
+      speechEn: 'Holding a paper ticket, Ghostie greets Daddy: Welcome! Right this way to your seat!',
+      feedbackEn: '"Ticket checked! Let us find a good seat!"'
+    },
+    {
+      id: 'mv3', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '捧著小碗吃爆谷', titleEn: 'Munching Crunchy Popcorn',
+      theme: 'movie-popcorn', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FFEDD5 64%, #FED7AA 100%)',
+      hintEmoji: '🍿', hintText: '點一點吃爆谷！', hintEn: 'Eat popcorn!',
+      text: '看電影配香脆小爆谷，鬼鬼公仔一顆一顆吃：「爆谷好似白雲咁鬆脆！」',
+      speechText: '看電影配香脆小爆谷，鬼鬼公仔一顆一顆吃：爆谷好似白雲咁鬆脆！',
+      interactFeedback: '「食住爆谷睇戲，好開心！」',
+      textEn: 'With a little bowl of popcorn, Ghostie munches away: "Puffy and crunchy like clouds!"',
+      speechEn: 'With a little bowl of popcorn, Ghostie munches away: Puffy and crunchy like clouds!',
+      feedbackEn: '"Crunchy popcorn makes movie time extra fun!"'
+    },
+    {
+      id: 'mv4', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '銀幕上的小動物冒險', titleEn: 'Little Penguin on Screen',
+      theme: 'movie-cartoon', bgGradient: 'linear-gradient(180deg, #BAE6FD 0%, #7DD3FC 64%, #1E294B 64%, #0F172A 100%)',
+      hintEmoji: '🐧', hintText: '點一點看卡通！', hintEn: 'Watch penguin!',
+      text: '螢幕裡的小企鵝在冰上滑行，鬼鬼公仔看得目不轉睛：「企鵝加油呀！」',
+      speechText: '螢幕裡的小企鵝在冰上滑行，鬼鬼公仔看得目不轉睛：企鵝加油呀！',
+      interactFeedback: '「小企鵝滑得好快呀，嘩！」',
+      textEn: 'On the screen, a little penguin slides on ice! Ghostie cheers: "Go, little penguin!"',
+      speechEn: 'On the screen, a little penguin slides on ice! Ghostie cheers: Go, little penguin!',
+      feedbackEn: '"Look at the little penguin sliding fast!"'
+    },
+    {
+      id: 'mv5', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '看電影時細細聲', titleEn: 'Whispering Quietly in Theater',
+      theme: 'movie-quiet', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #E0E7FF 64%, #C7D2FE 100%)',
+      hintEmoji: '🤫', hintText: '點一點噓細聲！', hintEn: 'Quiet voice!',
+      text: '鬼鬼公仔比出「噓」的手勢，輕輕跟身邊的人說話，不打擾大家看電影！',
+      speechText: '鬼鬼公仔比出噓的手勢，輕輕跟身邊的人說話，不打擾大家看電影！',
+      interactFeedback: '「噓——睇戲細細聲，唔嘈親人！」',
+      textEn: 'Ghostie puts a finger to the lips and uses a quiet voice so everyone can enjoy the show.',
+      speechEn: 'Ghostie puts a finger to the lips and uses a quiet voice so everyone can enjoy the show.',
+      feedbackEn: '"Shh... Using our soft indoor voices!"'
+    },
+    {
+      id: 'mv6', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '跟著主題曲拍拍手', titleEn: 'Clapping to the Theme Song',
+      theme: 'movie-music', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)',
+      hintEmoji: '🎵', hintText: '點一點拍拍手！', hintEn: 'Clap to music!',
+      text: '歡樂的主題曲響起啦！鬼鬼公仔拍拍小手、點點頭，跟著音樂好開心！',
+      speechText: '歡樂的主題曲響起啦！鬼鬼公仔拍拍小手、點點頭，跟著音樂好開心！',
+      interactFeedback: '「拍拍手，主題曲好好聽！」',
+      textEn: 'The cheerful theme song plays! Ghostie claps little hands and nods to the beat.',
+      speechEn: 'The cheerful theme song plays! Ghostie claps little hands and nods to the beat.',
+      feedbackEn: '"Clap, clap along to the cheerful music!"'
+    },
+    {
+      id: 'mv7', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '看完電影休息眼睛', titleEn: 'Resting Eyes After the Movie',
+      theme: 'movie-eyes', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #E0F2FE 64%, #BAE6FD 100%)',
+      hintEmoji: '👀', hintText: '點一點護眼睛！', hintEn: 'Rest eyes!',
+      text: '電影播完了，關掉螢幕，鬼鬼公仔看看窗外綠樹、眨眨眼，讓眼睛休息一下！',
+      speechText: '電影播完了，關掉螢幕，鬼鬼公仔看看窗外綠樹、眨眨眼，讓眼睛休息一下！',
+      interactFeedback: '「睇完戲畀對眼休息一陣，好健康！」',
+      textEn: 'Movie over! Screen off—Ghostie looks out at green trees and blinks to rest eyes.',
+      speechEn: 'Movie over! Screen off, Ghostie looks out at green trees and blinks to rest eyes.',
+      feedbackEn: '"Resting our eyes after screen time!"'
+    },
+    {
+      id: 'mv8', category: '🎬 睇電影', categoryEn: '🎬 Movie Time',
+      title: '快樂一天說晚安', titleEn: 'Happy Day, Say Good Night',
+      theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #25335E 64%, #314275 64%, #1F2B4D 100%)',
+      hintEmoji: '🌙', hintText: '點一點說晚安！', hintEn: 'Say good night!',
+      text: '從早到晚經歷好多好玩的事，鬼鬼公仔鑽進被窩：「今日好開心，大家晚安！」',
+      speechText: '從早到晚經歷好多好玩的事，鬼鬼公仔鑽進被窩：今日好開心，大家晚安！',
+      interactFeedback: '「充實又開心嘅一日，晚安！」',
+      textEn: 'After a full day of fun, Ghostie snuggles into bed: "Such a happy day. Good night!"',
+      speechEn: 'After a full day of fun, Ghostie snuggles into bed: Such a happy day. Good night!',
+      feedbackEn: '"What a happy day! Good night!"'
+    }
   ];
 
-  // 校對並標準化全部 100 篇故事內容，確保每篇都有清晰、完整且適合 2 歲幼兒共讀的粵語內容
+  // 校對並標準化全部 100 篇中英文故事內容
   const NORMALIZED_STORY_PAGES = STORY_PAGES.map((page, index) => {
     const cleanText = String(page.text || '').trim();
     const cleanSpeech = String(page.speechText || cleanText).trim();
     const cleanFeedback = String(page.interactFeedback || '「好開心呀，一齊玩！」').trim();
+    const cleanTextEn = String(page.textEn || cleanText).trim();
+    const cleanSpeechEn = String(page.speechEn || cleanTextEn).trim();
+    const cleanFeedbackEn = String(page.feedbackEn || 'Yay! That is so much fun!').trim();
     return {
       ...page,
       pageNumber: index + 1,
+      category: String(page.category || '✨ 生活成長').trim(),
+      categoryEn: String(page.categoryEn || '✨ Daily Life').trim(),
       title: String(page.title || `第 ${index + 1} 篇小故事`).trim(),
+      titleEn: String(page.titleEn || `Story ${index + 1}`).trim(),
+      hintText: String(page.hintText || '點一點互動！').trim(),
+      hintEn: String(page.hintEn || 'Tap to play!').trim(),
       text: cleanText,
       speechText: cleanSpeech,
-      interactFeedback: cleanFeedback
+      interactFeedback: cleanFeedback,
+      textEn: cleanTextEn,
+      speechEn: cleanSpeechEn,
+      feedbackEn: cleanFeedbackEn
     };
   });
 
   const appState = {
     currentPage: 0,
     characterTheme: 'ghost', // 'ghost' | 'mikan'
+    language: 'yue',         // 'yue' | 'en-US'
     isMuted: false,
     interactCount: 0,
     audioUnlocked: false,
     cantoneseVoice: null,
     cantoneseVoices: [],
+    englishVoice: null,
+    englishVoices: [],
     voiceConfig: {
+      language: 'yue',       // 'yue' | 'en-US'
       engine: 'natural',      // 'natural' | 'device'
       persona: 'sister',      // 'sister' | 'brother' | 'grandma'
       selectedVoiceUri: 'auto',
@@ -400,35 +1533,297 @@
   let speechWatchdogTimer = null;
   let voicePollTimer = null;
   let speechSessionId = 0;
+  const autoTranslatedCache = new Map();
+  let translationRequestSeq = 0;
 
-  // 從目前設定物件或草稿物件解析對應聲線（支援在面板預覽或正式套用）
-  function resolveCantoneseVoiceForConfig(cfg, voicesList) {
-    const matchedVoices = Array.isArray(voicesList) ? voicesList : appState.cantoneseVoices;
-    if (!matchedVoices || matchedVoices.length === 0) return null;
+  function hasChineseCharacters(str) {
+    return /[\u4e00-\u9fff]/.test(String(str || ''));
+  }
+
+  // 當切換至美式英文 en-US 時，自動將目前故事內容翻譯為自然親切的 2 歲幼兒美式英文
+  async function autoTranslatePageToAmericanEnglish(page, heroName, seqId) {
+    if (!page) return null;
+    const cacheKey = `${page.id || page.pageNumber}::${heroName}`;
+    if (autoTranslatedCache.has(cacheKey)) {
+      return autoTranslatedCache.get(cacheKey);
+    }
+
+    const sourceTitle = adaptTextForCharacter(page.title);
+    const sourceCategory = page.category;
+    const sourceHint = adaptTextForCharacter(page.hintText);
+    const sourceText = adaptTextForCharacter(page.text);
+    const sourceFeedback = adaptTextForCharacter(page.interactFeedback);
+
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+    const systemPrompt = [
+      "You are a warm, gentle children's storybook translator for 2-year-old toddlers in American English (en-US).",
+      "Translate and adapt the Cantonese/Chinese toddler story fields into natural, playful, simple US English suitable for reading aloud to a 2-year-old.",
+      `Always use the character name "${heroName}" consistently.`,
+      "Return ONLY valid JSON matching the requested schema."
+    ].join(" ");
+
+    const prompt = JSON.stringify({
+      characterName: heroName,
+      category: sourceCategory,
+      title: sourceTitle,
+      hint: sourceHint,
+      storyText: sourceText,
+      feedback: sourceFeedback
+    });
+
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            categoryEn: { type: "STRING" },
+            titleEn: { type: "STRING" },
+            hintEn: { type: "STRING" },
+            textEn: { type: "STRING" },
+            speechEn: { type: "STRING" },
+            feedbackEn: { type: "STRING" }
+          },
+          required: ["categoryEn", "titleEn", "hintEn", "textEn", "speechEn", "feedbackEn"],
+          propertyOrdering: ["categoryEn", "titleEn", "hintEn", "textEn", "speechEn", "feedbackEn"]
+        }
+      }
+    };
+
+    const maxRetries = 2;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Empty translation response');
+        const parsed = JSON.parse(rawJson);
+        if (parsed && parsed.textEn && !hasChineseCharacters(parsed.textEn)) {
+          const normalized = {
+            categoryEn: String(parsed.categoryEn || page.categoryEn).trim(),
+            titleEn: String(parsed.titleEn || page.titleEn).trim(),
+            hintEn: String(parsed.hintEn || page.hintEn).trim(),
+            textEn: String(parsed.textEn || page.textEn).trim(),
+            speechEn: String(parsed.speechEn || parsed.textEn || page.speechEn).trim(),
+            feedbackEn: String(parsed.feedbackEn || page.feedbackEn).trim()
+          };
+          autoTranslatedCache.set(cacheKey, normalized);
+          if (seqId === translationRequestSeq && isEnglishMode() && NORMALIZED_STORY_PAGES[appState.currentPage]?.id === page.id) {
+            page.categoryEn = normalized.categoryEn;
+            page.titleEn = normalized.titleEn;
+            page.hintEn = normalized.hintEn;
+            page.textEn = normalized.textEn;
+            page.speechEn = normalized.speechEn;
+            page.feedbackEn = normalized.feedbackEn;
+            renderStoryPage(true);
+          }
+          return normalized;
+        }
+      } catch (err) {
+        if (attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+        }
+      }
+    }
+    return null;
+  }
+
+  function isEnglishMode(cfg = appState.voiceConfig) {
+    return (cfg && cfg.language === 'en-US') || appState.language === 'en-US';
+  }
+
+  function getActiveCharacterName() {
+    if (isEnglishMode()) {
+      return appState.characterTheme === 'mikan' ? 'Mikan Boy' : 'Ghostie';
+    }
+    return appState.characterTheme === 'mikan' ? '蜜柑男孩' : '鬼鬼公仔';
+  }
+
+  function adaptTextForCharacter(rawText) {
+    const text = String(rawText || '');
+    if (isEnglishMode()) {
+      const heroName = getActiveCharacterName();
+      return text
+        .replace(/Ghostie/g, heroName)
+        .replace(/Mikan Boy/g, heroName);
+    }
+    if (appState.characterTheme === 'mikan') {
+      return text.replace(/鬼鬼公仔/g, '蜜柑男孩').replace(/鬼鬼/g, '蜜柑');
+    }
+    return text.replace(/蜜柑男孩/g, '鬼鬼公仔').replace(/蜜柑/g, '鬼鬼');
+  }
+
+  function updateCharacterHeaderUI() {
+    const isMikan = appState.characterTheme === 'mikan';
+    const isEn = isEnglishMode();
+    const iconEl = document.getElementById('header-character-icon');
+    const titleEl = document.getElementById('main-story-title');
+    const ghostBtn = document.getElementById('select-char-ghost');
+    const mikanBtn = document.getElementById('select-char-mikan');
+
+    if (iconEl) iconEl.textContent = isMikan ? '🍊' : '👻';
+    if (titleEl) {
+      if (isEn) {
+        titleEl.textContent = isMikan ? 'Mikan Boy 100 Stories' : 'Ghostie 100 Stories';
+      } else {
+        titleEl.textContent = isMikan ? '蜜柑男孩 100 篇故事書' : '鬼鬼公仔 100 篇故事書';
+      }
+    }
+    if (ghostBtn) {
+      ghostBtn.className = !isMikan
+        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs'
+        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70';
+    }
+    if (mikanBtn) {
+      mikanBtn.className = isMikan
+        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs'
+        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70';
+    }
+  }
+
+  function setCharacterTheme(theme) {
+    unlockSpeechAndAudio();
+    appState.characterTheme = theme === 'mikan' ? 'mikan' : 'ghost';
+    renderStoryPage(true);
+  }
+
+  function updateMuteButtonUI() {
+    const muteIcon = document.getElementById('mute-icon');
+    const muteLabel = document.getElementById('mute-label');
+    const isEn = isEnglishMode();
+    if (muteIcon) muteIcon.textContent = appState.isMuted ? '🔇' : '🔊';
+    if (muteLabel) {
+      if (isEn) {
+        muteLabel.textContent = appState.isMuted ? 'Muted' : 'Reading';
+      } else {
+        muteLabel.textContent = appState.isMuted ? '已靜音' : '朗讀中';
+      }
+    }
+  }
+
+  function toggleMute() {
+    unlockSpeechAndAudio();
+    appState.isMuted = !appState.isMuted;
+    updateMuteButtonUI();
+    if (appState.isMuted) {
+      clearSpeechTimers();
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (err) {}
+    } else {
+      const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+      if (page) {
+        speakCantonese(adaptTextForCharacter(isEnglishMode() ? page.speechEn : page.speechText));
+      }
+    }
+  }
+
+  function forceUnlockAndSpeakCurrent() {
+    unlockSpeechAndAudio();
+    if (appState.isMuted) {
+      appState.isMuted = false;
+      updateMuteButtonUI();
+    }
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+    if (page) {
+      speakCantonese(adaptTextForCharacter(isEnglishMode() ? page.speechEn : page.speechText));
+    }
+  }
+
+  function testVoiceConfig() {
+    unlockSpeechAndAudio();
+    const draft = readDraftVoiceConfigFromUI();
+    const isEn = draft.language === 'en-US';
+    const voicePool = isEn ? appState.englishVoices : appState.cantoneseVoices;
+    const previewVoice = resolveVoiceForConfig(draft, voicePool);
+    const sampleText = isEn
+      ? `Hello! ${getActiveCharacterName()} is ready to read all 100 stories in US English.`
+      : `你好呀！${getActiveCharacterName()}已經準備好，為你朗讀全部一百篇粵語故事！`;
+    speakCantonese(sampleText, draft, previewVoice);
+  }
+
+  function setDraftLanguage(lang) {
+    const targetLang = lang === 'en-US' ? 'en-US' : 'yue';
+    const langSelect = document.getElementById('language-mode-select');
+    if (langSelect) {
+      langSelect.value = targetLang;
+    }
+    updateLanguageDraftButtonsUI(targetLang);
+    previewVoiceDraftChange();
+
+    // 切換至 EN(US) 時立即套用美式英文模式並觸發自動翻譯目前故事內容
+    appState.language = targetLang;
+    appState.voiceConfig.language = targetLang;
+    detectCantoneseVoice();
+    updateMuteButtonUI();
+    renderStoryPage(true);
+  }
+
+  function updateLanguageDraftButtonsUI(activeLang) {
+    const yueBtn = document.getElementById('lang-draft-yue');
+    const enBtn = document.getElementById('lang-draft-en');
+    const isEn = activeLang === 'en-US';
+    if (yueBtn) {
+      yueBtn.className = !isEn
+        ? 'px-2 py-1 rounded-full text-xs font-black transition bg-white text-sky-700 shadow-2xs cursor-pointer'
+        : 'px-2 py-1 rounded-full text-xs font-black transition text-sky-800 hover:bg-sky-200/70 cursor-pointer';
+    }
+    if (enBtn) {
+      enBtn.className = isEn
+        ? 'px-2 py-1 rounded-full text-xs font-black transition bg-white text-sky-700 shadow-2xs cursor-pointer'
+        : 'px-2 py-1 rounded-full text-xs font-black transition text-sky-800 hover:bg-sky-200/70 cursor-pointer';
+    }
+  }
+
+  // 從目前設定物件或草稿物件解析對應聲線（支援粵語與美式英文 en-US）
+  function resolveVoiceForConfig(cfg, voicesList) {
+    const wantEn = cfg && cfg.language === 'en-US';
+    const pool = Array.isArray(voicesList)
+      ? voicesList
+      : (wantEn ? appState.englishVoices : appState.cantoneseVoices);
+    if (!pool || pool.length === 0) return null;
 
     if (cfg.selectedVoiceUri && cfg.selectedVoiceUri !== 'auto') {
-      const exactMatch = matchedVoices.find(
+      const exactMatch = pool.find(
         (v) => String(v.voiceURI || '') === String(cfg.selectedVoiceUri)
           || String(v.name || '') === String(cfg.selectedVoiceUri)
       );
       if (exactMatch) return exactMatch;
     }
 
-    const scored = [...matchedVoices].sort((a, b) => {
+    const scored = [...pool].sort((a, b) => {
       const scoreVoice = (v) => {
         const name = String(v.name || '').toLowerCase();
-        const lang = String(v.lang || '').toLowerCase();
+        const lang = String(v.lang || '').toLowerCase().replace('_', '-');
         let s = 0;
-        if (lang === 'zh-hk' || lang.startsWith('zh-hk-') || lang.startsWith('yue')) s += 30;
-        if (/sin-ji|hiugaai|tracy|danny/i.test(name)) s += 25;
+        if (wantEn) {
+          if (lang === 'en-us') s += 40;
+          if (/aria|guy|jenny|samantha|allison|ava|en-us|american|united states/i.test(`${name} ${lang}`)) s += 25;
+        } else {
+          if (lang === 'zh-hk' || lang.startsWith('zh-hk-') || lang.startsWith('yue')) s += 30;
+          if (/sin-ji|hiugaai|tracy|danny/i.test(name)) s += 25;
+        }
         if (cfg.engine === 'natural') {
           if (/natural|neural|enhanced|premium|wavenet|studio|siri/i.test(name)) s += 50;
           if (!v.localService) s += 15;
         } else {
           if (v.localService) s += 20;
         }
-        if (cfg.persona === 'sister' && /sin-ji|hiugaai|tracy|mei|girl|female|女|姐姐/i.test(name)) s += 10;
-        if (cfg.persona === 'brother' && /danny|male|男|哥哥/i.test(name)) s += 10;
+        if (cfg.persona === 'sister' && /sin-ji|hiugaai|tracy|mei|aria|jenny|samantha|ava|girl|female|女|姐姐/i.test(name)) s += 10;
+        if (cfg.persona === 'brother' && /danny|guy|male|男|哥哥/i.test(name)) s += 10;
         return s;
       };
       return scoreVoice(b) - scoreVoice(a);
@@ -437,14 +1832,16 @@
     return scored[0] || null;
   }
 
-  // 讀取目前 UI 面板上的草稿聲線設定
+  // 讀取目前 UI 面板上的草稿聲線與語言設定
   function readDraftVoiceConfigFromUI() {
+    const langEl = document.getElementById('language-mode-select');
     const engineEl = document.getElementById('voice-engine-select');
     const personaEl = document.getElementById('voice-persona-select');
     const specificEl = document.getElementById('voice-specific-select');
     const rateEl = document.getElementById('voice-rate-range');
 
     return {
+      language: langEl ? langEl.value : appState.voiceConfig.language,
       engine: engineEl ? engineEl.value : appState.voiceConfig.engine,
       persona: personaEl ? personaEl.value : appState.voiceConfig.persona,
       selectedVoiceUri: specificEl ? specificEl.value : appState.voiceConfig.selectedVoiceUri,
@@ -454,6 +1851,7 @@
 
   // 將已確認的 appState.voiceConfig 同步回 UI 控制項
   function syncVoiceConfigToUI() {
+    const langEl = document.getElementById('language-mode-select');
     const engineEl = document.getElementById('voice-engine-select');
     const personaEl = document.getElementById('voice-persona-select');
     const specificEl = document.getElementById('voice-specific-select');
@@ -461,22 +1859,28 @@
     const rateLabelEl = document.getElementById('voice-rate-label');
     const draftStatusEl = document.getElementById('voice-draft-status');
 
+    if (langEl) langEl.value = appState.voiceConfig.language;
+    updateLanguageDraftButtonsUI(appState.voiceConfig.language);
     if (engineEl) engineEl.value = appState.voiceConfig.engine;
     if (personaEl) personaEl.value = appState.voiceConfig.persona;
+    populateVoiceSelectUI(appState.voiceConfig.language === 'en-US' ? appState.englishVoices : appState.cantoneseVoices);
     if (specificEl && [...specificEl.options].some((o) => o.value === appState.voiceConfig.selectedVoiceUri)) {
       specificEl.value = appState.voiceConfig.selectedVoiceUri;
     }
     if (rateEl) rateEl.value = String(appState.voiceConfig.rate);
     if (rateLabelEl) rateLabelEl.textContent = `${Number(appState.voiceConfig.rate).toFixed(2)}x`;
     if (draftStatusEl) {
-      draftStatusEl.textContent = '已套用目前聲線設定';
+      draftStatusEl.textContent = '已套用至全部 100 篇故事';
       draftStatusEl.className = 'text-[11px] font-bold text-emerald-700 truncate';
     }
   }
 
-  // 面板內調整選項時先更新草稿提示，等待使用者按「確認更改聲線」才正式套用
+  // 面板內調整選項時先更新草稿提示，等待使用者按「確認套用所有故事」才正式套用
   function previewVoiceDraftChange() {
     const draft = readDraftVoiceConfigFromUI();
+    updateLanguageDraftButtonsUI(draft.language);
+    populateVoiceSelectUI(draft.language === 'en-US' ? appState.englishVoices : appState.cantoneseVoices);
+
     const rateLabelEl = document.getElementById('voice-rate-label');
     const draftStatusEl = document.getElementById('voice-draft-status');
 
@@ -484,10 +1888,13 @@
       rateLabelEl.textContent = `${Number(draft.rate).toFixed(2)}x`;
     }
 
-    const previewVoice = resolveCantoneseVoiceForConfig(draft, appState.cantoneseVoices);
-    const voiceLabel = previewVoice ? previewVoice.name : '自動挑選廣東話';
+    const activePool = draft.language === 'en-US' ? appState.englishVoices : appState.cantoneseVoices;
+    const previewVoice = resolveVoiceForConfig(draft, activePool);
+    const langLabel = draft.language === 'en-US' ? '美式英文 EN(US)' : '粵語';
+    const voiceLabel = previewVoice ? previewVoice.name : (draft.language === 'en-US' ? '自動挑選美式英文' : '自動挑選廣東話');
     const isDirty = (
-      draft.engine !== appState.voiceConfig.engine
+      draft.language !== appState.voiceConfig.language
+      || draft.engine !== appState.voiceConfig.engine
       || draft.persona !== appState.voiceConfig.persona
       || String(draft.selectedVoiceUri) !== String(appState.voiceConfig.selectedVoiceUri)
       || Number(draft.rate) !== Number(appState.voiceConfig.rate)
@@ -495,22 +1902,23 @@
 
     if (draftStatusEl) {
       if (isDirty) {
-        draftStatusEl.textContent = `待確認：${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
+        draftStatusEl.textContent = `待確認套用全部故事：${langLabel} • ${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
         draftStatusEl.className = 'text-[11px] font-bold text-mikan-deep truncate';
       } else {
-        draftStatusEl.textContent = `已套用：${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
+        draftStatusEl.textContent = `已套用全部故事：${langLabel} • ${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
         draftStatusEl.className = 'text-[11px] font-bold text-emerald-700 truncate';
       }
     }
   }
 
-  // 按下「確認更改聲線」後正式套用設定並朗讀確認
+  // 按下「確認套用所有故事」後正式套用語言、聲線與語速至全部 100 篇故事並朗讀確認
   function confirmVoiceConfig() {
     unlockSpeechAndAudio();
-    detectCantoneseVoice();
     const draft = readDraftVoiceConfigFromUI();
 
+    appState.language = draft.language === 'en-US' ? 'en-US' : 'yue';
     appState.voiceConfig = {
+      language: appState.language,
       engine: draft.engine,
       persona: draft.persona,
       selectedVoiceUri: draft.selectedVoiceUri,
@@ -522,48 +1930,59 @@
       updateMuteButtonUI();
     }
 
-    const appliedVoice = detectCantoneseVoice();
+    detectCantoneseVoice();
     syncVoiceConfigToUI();
+    renderStoryPage(false);
 
+    const activeVoice = appState.language === 'en-US' ? appState.englishVoice : appState.cantoneseVoice;
     const charName = getActiveCharacterName();
     const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-    const confirmMsg = appliedVoice
-      ? `已確認更改為${appliedVoice.name}！${charName}繼續講故仔啦！`
-      : `已確認聲線設定！${charName}繼續講故仔啦！`;
 
     const counterPill = document.getElementById('interact-counter-pill');
     if (counterPill) {
-      counterPill.textContent = appliedVoice ? `✅ 已切換：${appliedVoice.name}` : '✅ 已確認聲線設定';
+      counterPill.textContent = appState.language === 'en-US'
+        ? `✅ Applied US English to all 100 stories!`
+        : `✅ 已套用粵語聲線至全部 100 篇故事！`;
       counterPill.classList.remove('hidden');
     }
 
     playGentleChime('happy');
-    if (page) {
-      speakCantonese(`${confirmMsg}${adaptTextForCharacter(page.speechText)}`);
+    if (appState.language === 'en-US') {
+      const enConfirm = activeVoice
+        ? `Applied ${activeVoice.name} to all 100 stories. `
+        : 'Applied US English to all 100 stories. ';
+      speakCantonese(`${enConfirm}${page ? adaptTextForCharacter(page.speechEn) : ''}`);
     } else {
-      speakCantonese(confirmMsg);
+      const yueConfirm = activeVoice
+        ? `已確認套用${activeVoice.name}至全部一百篇故事！${charName}繼續講故仔啦！`
+        : `已確認套用粵語至全部一百篇故事！${charName}繼續講故仔啦！`;
+      speakCantonese(`${yueConfirm}${page ? adaptTextForCharacter(page.speechText) : ''}`);
     }
   }
 
-  // 主動觸發瀏覽器載入語音清單（部分瀏覽器需先呼叫 speak 空語句或多次 getVoices 才列出全部聲線）
+  // 主動觸發瀏覽器載入語音清單（支援粵語與美式英文 en-US）
   function refreshVoicesManually() {
     unlockSpeechAndAudio();
+    const draft = readDraftVoiceConfigFromUI();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.getVoices();
-        if (appState.cantoneseVoices.length === 0) {
+        const currentPool = draft.language === 'en-US' ? appState.englishVoices : appState.cantoneseVoices;
+        if (currentPool.length === 0) {
           const probe = new SpeechSynthesisUtterance('');
-          probe.lang = 'zh-HK';
+          probe.lang = draft.language === 'en-US' ? 'en-US' : 'zh-HK';
           window.speechSynthesis.speak(probe);
         }
       } catch (err) {}
     }
-    const found = detectCantoneseVoice();
+    detectCantoneseVoice();
+    const found = draft.language === 'en-US' ? appState.englishVoice : appState.cantoneseVoice;
+    const count = draft.language === 'en-US' ? appState.englishVoices.length : appState.cantoneseVoices.length;
     const draftStatusEl = document.getElementById('voice-draft-status');
     if (draftStatusEl) {
       draftStatusEl.textContent = found
-        ? `已載入 ${appState.cantoneseVoices.length} 把廣東話聲線`
-        : '暫未列出廣東話聲線，請檢查系統語音包';
+        ? `已載入 ${count} 把${draft.language === 'en-US' ? '美式英文' : '廣東話'}聲線`
+        : `暫未列出${draft.language === 'en-US' ? '美式英文' : '廣東話'}聲線，請檢查系統語音包`;
       draftStatusEl.className = 'text-[11px] font-bold text-amber-800 truncate';
     }
   }
@@ -643,28 +2062,7 @@
     }
   }
 
-  // 將書面語微調為更自然的粵語朗讀發音（只影響發音，不改畫面故事文字）
-  function normalizeCantoneseSpeechText(rawText) {
-    return String(rawText || '')
-      .replace(/的/g, '嘅')
-      .replace(/在/g, '喺')
-      .replace(/跟/g, '同')
-      .replace(/給/g, '畀')
-      .replace(/非常/g, '好')
-      .replace(/很/g, '好')
-      .replace(/哪裡/g, '邊度')
-      .replace(/什麼/g, '乜嘢')
-      .replace(/一起/g, '一齊')
-      .replace(/回家/g, '返屋企')
-      .replace(/睡覺/g, '瞓覺')
-      .replace(/吃飯/g, '食飯')
-      .replace(/吃/g, '食')
-      .replace(/吧/g, '啦')
-      .replace(/呢/g, '呢')
-      .trim();
-  }
-
-  // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）語音，絕不退回 zh-TW 或普通話
+  // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）及美式英文（en-US）語音
   function detectCantoneseVoice() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
@@ -686,35 +2084,81 @@
         || /cantonese|hong\s*kong|macao|macau|粵語|廣東話|香港/i.test(name);
     };
 
-    const matchedVoices = voices.filter(isCantoneseVoice);
-    appState.cantoneseVoices = matchedVoices;
-    populateVoiceSelectUI(matchedVoices);
+    // 比對美式英文（en-US）語音
+    const isUsEnglishVoice = (v) => {
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      const name = String(v.name || '').toLowerCase();
+      return lang === 'en-us'
+        || lang.startsWith('en-us-')
+        || /en[-_\s]?us|american|united\s*states/i.test(`${lang} ${name}`);
+    };
 
-    const chosenVoice = resolveCantoneseVoiceForConfig(appState.voiceConfig, matchedVoices);
+    const matchedCantonese = voices.filter(isCantoneseVoice);
+    const matchedEnglish = voices.filter(isUsEnglishVoice);
 
-    appState.cantoneseVoice = chosenVoice;
+    appState.cantoneseVoices = matchedCantonese;
+    appState.englishVoices = matchedEnglish;
+
+    const draft = readDraftVoiceConfigFromUI();
+    const activeLang = draft.language || appState.voiceConfig.language || appState.language;
+    populateVoiceSelectUI(activeLang === 'en-US' ? matchedEnglish : matchedCantonese);
+
+    const chosenCantonese = resolveVoiceForConfig({ ...appState.voiceConfig, language: 'yue' }, matchedCantonese);
+    const chosenEnglish = resolveVoiceForConfig({ ...appState.voiceConfig, language: 'en-US' }, matchedEnglish);
+
+    appState.cantoneseVoice = chosenCantonese;
+    appState.englishVoice = chosenEnglish;
+
+    const activeChosen = appState.language === 'en-US' ? chosenEnglish : chosenCantonese;
     if (badge) {
-      if (chosenVoice) {
-        const modeLabel = appState.voiceConfig.engine === 'natural' ? '真人感聲線' : '裝置粵語聲線';
-        badge.textContent = `${modeLabel}：${chosenVoice.name}（${chosenVoice.lang}）`;
-      } else if (voices.length === 0) {
-        badge.textContent = '⏳ 正在載入廣東話語音引擎...';
+      if (appState.language === 'en-US') {
+        if (activeChosen) {
+          badge.textContent = `🇺🇸 美式英文：${activeChosen.name}（${activeChosen.lang}）`;
+        } else if (voices.length === 0) {
+          badge.textContent = '⏳ 正在載入美式英文語音引擎...';
+        } else {
+          badge.textContent = '⚠️ 未偵測到美式英文（en-US）語音';
+        }
       } else {
-        badge.textContent = '⚠️ 未偵測到廣東話語音（已停用普通話）';
+        if (activeChosen) {
+          const modeLabel = appState.voiceConfig.engine === 'natural' ? '真人感聲線' : '裝置粵語聲線';
+          badge.textContent = `${modeLabel}：${activeChosen.name}（${activeChosen.lang}）`;
+        } else if (voices.length === 0) {
+          badge.textContent = '⏳ 正在載入廣東話語音引擎...';
+        } else {
+          badge.textContent = '⚠️ 未偵測到廣東話語音（已停用普通話）';
+        }
       }
     }
     previewVoiceDraftChange();
-    return appState.cantoneseVoice;
+    return activeChosen;
   }
 
-  function populateVoiceSelectUI(matchedVoices) {
+  // 將部分書面詞微調為更自然的粵語朗讀用詞（只影響語音，不更動畫面故事文字）
+  function normalizeCantoneseSpeechText(rawText) {
+    return String(rawText || '')
+      .replace(/我們/g, '我哋')
+      .replace(/他們/g, '佢哋')
+      .replace(/她們/g, '佢哋')
+      .replace(/什麼/g, '乜嘢')
+      .replace(/這裡/g, '呢度')
+      .replace(/那裡/g, '嗰度')
+      .replace(/不要/g, '唔好')
+      .replace(/沒有/g, '冇')
+      .replace(/非常/g, '好')
+      .replace(/一起/g, '一齊')
+      .trim();
+  }
+
+  function populateVoiceSelectUI(voiceList) {
     const selectEl = document.getElementById('voice-specific-select');
     if (!selectEl) return;
+    const list = Array.isArray(voiceList) ? voiceList : [];
     const currentVal = selectEl.value || appState.voiceConfig.selectedVoiceUri || 'auto';
     const optionsHtml = [
-      '<option value="auto">自動挑選最佳廣東話</option>',
-      ...matchedVoices.map((v, i) => {
-        const key = String(v.voiceURI || v.name || `cantonese-${i}`);
+      '<option value="auto">自動挑選最佳聲線</option>',
+      ...list.map((v, i) => {
+        const key = String(v.voiceURI || v.name || `voice-${i}`);
         const tag = /natural|neural|enhanced|premium|siri/i.test(v.name || '') ? ' [高質真人感]' : '';
         const localTag = v.localService ? ' [本機]' : ' [線上]';
         return `<option value="${key.replace(/"/g, '&quot;')}">${v.name} (${v.lang || 'zh-HK'})${tag}${localTag}</option>`;
@@ -744,7 +2188,6 @@
         pitch: 0.94
       };
     }
-    // 溫柔姐姐：更貼近自然人聲的微調音高，避免過高產生機械音
     return {
       rate: baseRate,
       pitch: 1.02
@@ -765,147 +2208,16 @@
     previewVoiceDraftChange();
   }
 
-  function testVoiceConfig() {
-    unlockSpeechAndAudio();
-    const draft = readDraftVoiceConfigFromUI();
-    if (appState.isMuted) {
-      appState.isMuted = false;
-      updateMuteButtonUI();
-    }
-    const previewVoice = resolveCantoneseVoiceForConfig(draft, appState.cantoneseVoices) || appState.cantoneseVoice || detectCantoneseVoice();
-    const charName = getActiveCharacterName();
-    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-    const sampleText = page
-      ? `你好呀！我係${charName}。${adaptTextForCharacter(page.title)}，一齊聽故仔啦！`
-      : `你好呀！我係${charName}，一齊聽粵語故仔啦！`;
-    speakCantonese(sampleText, draft, previewVoice);
-  }
-
-  function updateMuteButtonUI() {
-    const iconEl = document.getElementById('mute-icon');
-    const labelEl = document.getElementById('mute-label');
-    const btnEl = document.getElementById('mute-btn');
-    if (!iconEl || !labelEl || !btnEl) return;
-
-    if (appState.isMuted) {
-      iconEl.textContent = '🔇';
-      labelEl.textContent = '靜音';
-      btnEl.className = 'rounded-3xl py-3.5 px-2 bg-slate-100 text-slate-500 font-black text-base flex items-center justify-center gap-1.5 border-2 border-slate-200 transition active:scale-95 cursor-pointer';
-    } else {
-      iconEl.textContent = '🔊';
-      labelEl.textContent = '朗讀中';
-      btnEl.className = 'rounded-3xl py-3.5 px-2 bg-sky-btn text-sky-text font-black text-base flex items-center justify-center gap-1.5 border-2 border-sky-200 shadow-xs transition active:scale-95 cursor-pointer';
-    }
-  }
-
-  function getActiveCharacterName() {
-    return appState.characterTheme === 'mikan' ? '蜜柑男孩' : '鬼鬼公仔';
-  }
-
-  function adaptTextForCharacter(rawText) {
-    const text = String(rawText || '');
-    if (appState.characterTheme === 'mikan') {
-      return text.replace(/鬼鬼公仔/g, '蜜柑男孩').replace(/小鬼鬼/g, '蜜柑男孩');
-    }
-    return text.replace(/蜜柑男孩/g, '鬼鬼公仔');
-  }
-
-  function updateCharacterHeaderUI() {
-    const isMikan = appState.characterTheme === 'mikan';
-    const headerIcon = document.getElementById('header-character-icon');
-    const mainTitle = document.getElementById('main-story-title');
-    const ghostBtn = document.getElementById('select-char-ghost');
-    const mikanBtn = document.getElementById('select-char-mikan');
-
-    if (headerIcon) headerIcon.textContent = isMikan ? '🍊' : '👻';
-    if (mainTitle) {
-      mainTitle.textContent = isMikan
-        ? '蜜柑男孩 100 篇故事書'
-        : '鬼鬼公仔 100 篇故事書';
-    }
-    if (ghostBtn) {
-      ghostBtn.className = !isMikan
-        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs cursor-pointer'
-        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70 cursor-pointer';
-    }
-    if (mikanBtn) {
-      mikanBtn.className = isMikan
-        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs cursor-pointer'
-        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70 cursor-pointer';
-    }
-  }
-
-  function setCharacterTheme(theme) {
-    const targetTheme = theme === 'mikan' ? 'mikan' : 'ghost';
-    unlockSpeechAndAudio();
-    if (appState.characterTheme === targetTheme) {
-      const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-      if (!appState.isMuted && page) {
-        speakCantonese(adaptTextForCharacter(page.speechText));
-      }
-      return;
-    }
-
-    appState.characterTheme = targetTheme;
-    updateCharacterHeaderUI();
-    renderStoryPage(false);
-
-    const charName = getActiveCharacterName();
-    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-    const announce = `已換成${charName}做主角！`;
-    const counterPill = document.getElementById('interact-counter-pill');
-    if (counterPill) {
-      counterPill.textContent = `✨ ${announce}`;
-      counterPill.classList.remove('hidden');
-    }
-    playGentleChime('happy');
-    if (!appState.isMuted && page) {
-      speakCantonese(`${announce}${adaptTextForCharacter(page.speechText)}`);
-    }
-  }
-
-  function toggleCharacterTheme() {
-    setCharacterTheme(appState.characterTheme === 'ghost' ? 'mikan' : 'ghost');
-  }
-
-  function forceUnlockAndSpeakCurrent() {
-    unlockSpeechAndAudio();
-    if (appState.isMuted) {
-      appState.isMuted = false;
-      updateMuteButtonUI();
-    }
-    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-    if (page) speakCantonese(adaptTextForCharacter(page.speechText));
-  }
-
-  function replayCurrentSpeech() {
-    forceUnlockAndSpeakCurrent();
-  }
-
-  function toggleMute() {
-    unlockSpeechAndAudio();
-    appState.isMuted = !appState.isMuted;
-    if (appState.isMuted) {
-      clearSpeechTimers();
-      speechSessionId += 1;
-      try {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      } catch (err) {}
-    } else {
-      const page = NORMALIZED_STORY_PAGES[appState.currentPage];
-      if (page) speakCantonese(adaptTextForCharacter(page.speechText));
-    }
-    updateMuteButtonUI();
-  }
-
-  // 分段朗讀粵語（嚴格只用廣東話／粵語聲線，絕不退回普通話，並加入防卡死保護）
+  // 分段朗讀粵語或美式英文（嚴格匹配選定語言，絕不混用普通話）
   function speakCantonese(rawText, overrideConfig = null, overrideVoice = null) {
     if (appState.isMuted) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     const badge = document.getElementById('voice-status-badge');
     const activeCfg = overrideConfig || appState.voiceConfig;
-    const voice = overrideVoice || appState.cantoneseVoice || detectCantoneseVoice();
+    const isEn = activeCfg.language === 'en-US';
+    const fallbackPool = isEn ? appState.englishVoices : appState.cantoneseVoices;
+    const voice = overrideVoice || resolveVoiceForConfig(activeCfg, fallbackPool) || detectCantoneseVoice();
 
     clearSpeechTimers();
     speechSessionId += 1;
@@ -917,26 +2229,23 @@
 
     if (!voice) {
       if (badge) {
-        badge.textContent = '⚠️ 找不到廣東話語音包（已停用普通話）';
+        badge.textContent = isEn
+          ? '⚠️ 找不到美式英文（en-US）語音包'
+          : '⚠️ 找不到廣東話語音包（已停用普通話）';
       }
       return;
     }
 
-    const cantoneseText = normalizeCantoneseSpeechText(rawText);
-    if (!cantoneseText) return;
+    const prosody = getPersonaProsody();
+    const preparedText = isEn
+      ? String(rawText || '').trim()
+      : normalizeCantoneseSpeechText(rawText);
 
-    const segments = cantoneseText
-      .split(/(?<=[。！？…！?；;，,])/g)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const chunks = segments.length > 0 ? segments : [cantoneseText];
+    const chunks = isEn
+      ? (preparedText.match(/[^.!?]+[.!?]?/g) || [preparedText]).map((s) => s.trim()).filter(Boolean)
+      : (preparedText.match(/[^。！？；\n]+[。！？；]?/g) || [preparedText]).map((s) => s.trim()).filter(Boolean);
 
-    const baseRate = Number(activeCfg.rate) || 0.88;
-    const prosody = activeCfg.persona === 'brother'
-      ? { rate: Math.min(1.2, Number((baseRate * 1.04).toFixed(2))), pitch: 1.06 }
-      : activeCfg.persona === 'grandma'
-        ? { rate: Math.max(0.68, Number((baseRate * 0.90).toFixed(2))), pitch: 0.94 }
-        : { rate: baseRate, pitch: 1.02 };
+    if (chunks.length === 0) return;
 
     const speakChunk = (idx) => {
       if (currentSession !== speechSessionId || appState.isMuted) return;
@@ -946,7 +2255,7 @@
       }
 
       const utter = new SpeechSynthesisUtterance(chunks[idx]);
-      utter.lang = voice.lang || 'zh-HK';
+      utter.lang = isEn ? (voice.lang || 'en-US') : (voice.lang || 'zh-HK');
       utter.voice = voice;
       utter.rate = prosody.rate;
       utter.pitch = prosody.pitch;
@@ -966,7 +2275,6 @@
       utter.onend = finishChunk;
       utter.onerror = finishChunk;
 
-      // 防止部分瀏覽器 onend 未觸發導致卡住
       const estimatedMs = Math.max(2200, chunks[idx].length * 260);
       speechWatchdogTimer = setTimeout(finishChunk, estimatedMs);
 
@@ -980,7 +2288,6 @@
       }
     };
 
-    // 部分行動裝置在 cancel() 後需極短延遲才穩定開始 speak()
     setTimeout(() => {
       if (currentSession !== speechSessionId || appState.isMuted) return;
       speakChunk(0);
@@ -1022,19 +2329,14 @@
         return `
           <g id="mikan-character" class="mikan-bob">
             <ellipse cx="${cx}" cy="${cy + 54}" rx="30" ry="7" fill="rgba(120, 53, 15, 0.16)"/>
-            <!-- 蜜柑男孩圓潤小身軀與小腳 -->
             <ellipse cx="${cx}" cy="${cy + 34}" rx="20" ry="16" fill="#FF8C1A" stroke="#E66800" stroke-width="2"/>
             <ellipse cx="${cx - 10}" cy="${cy + 48}" rx="8" ry="5.5" fill="#E66800"/>
             <ellipse cx="${cx + 10}" cy="${cy + 48}" rx="8" ry="5.5" fill="#E66800"/>
-            <!-- 蜜柑男孩小手手 -->
             <ellipse cx="${cx - 24}" cy="${cy + 30}" rx="7.5" ry="5.5" transform="rotate(-22 ${cx - 24} ${cy + 30})" fill="#FF9F38" stroke="#E66800" stroke-width="1.8"/>
             <ellipse cx="${cx + 24}" cy="${cy + 30}" rx="7.5" ry="5.5" transform="rotate(22 ${cx + 24} ${cy + 30})" fill="#FF9F38" stroke="#E66800" stroke-width="1.8"/>
-            <!-- 圓潤橘子大頭 -->
             <ellipse cx="${cx}" cy="${cy - 4}" rx="38" ry="33" fill="url(#mikanHeadGrad)" stroke="#E66800" stroke-width="2.4"/>
-            <!-- 頭頂綠葉與果蒂 -->
             <path d="M${cx} ${cy - 37} L${cx + 2} ${cy - 45}" stroke="#6D3B0E" stroke-width="3.5" stroke-linecap="round"/>
             <path d="M${cx + 1} ${cy - 42} Q${cx + 22} ${cy - 56} ${cx + 27} ${cy - 40} Q${cx + 14} ${cy - 35} ${cx + 1} ${cy - 42} Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2"/>
-            <!-- 粉紅腮紅 -->
             <ellipse cx="${cx - 24}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FB7185" opacity="0.55"/>
             <ellipse cx="${cx + 24}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FB7185" opacity="0.55"/>
             ${mikanEyes}
@@ -1061,9 +2363,7 @@
 
       return `
         <g id="mikan-character" class="ghost-float">
-          <!-- 底部柔和光影 -->
           <ellipse cx="${cx}" cy="${cy + 56}" rx="32" ry="7" fill="rgba(76, 29, 149, 0.16)"/>
-          <!-- 可愛卡通鬼鬼身體與波浪下擺 -->
           <path d="M${cx - 38} ${cy - 4}
                    A38 38 0 1 1 ${cx + 38} ${cy - 4}
                    L${cx + 38} ${cy + 42}
@@ -1072,13 +2372,10 @@
                    Q${cx - 10} ${cy + 49} ${cx - 19} ${cy + 41}
                    Q${cx - 28} ${cy + 49} ${cx - 38} ${cy + 42} Z"
                 fill="url(#ghostBodyGrad)" stroke="#C7D2FE" stroke-width="2.5"/>
-          <!-- 頭頂俏皮小鬼角 -->
           <path d="M${cx - 16} ${cy - 36} Q${cx - 22} ${cy - 50} ${cx - 9} ${cy - 41} Z" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="2"/>
           <path d="M${cx + 16} ${cy - 36} Q${cx + 22} ${cy - 50} ${cx + 9} ${cy - 41} Z" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="2"/>
-          <!-- 鬼鬼小手手 -->
           <ellipse cx="${cx - 40}" cy="${cy + 16}" rx="9" ry="6.5" transform="rotate(-20 ${cx - 40} ${cy + 16})" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="2"/>
           <ellipse cx="${cx + 40}" cy="${cy + 16}" rx="9" ry="6.5" transform="rotate(20 ${cx + 40} ${cy + 16})" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="2"/>
-          <!-- 粉紅腮紅 -->
           <ellipse cx="${cx - 24}" cy="${cy + 3}" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.75"/>
           <ellipse cx="${cx + 24}" cy="${cy + 3}" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.75"/>
           ${eyes}
@@ -1109,7 +2406,6 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           ${characterBody(115, 128, 'open')}
-          <!-- 白飯碗（點擊時會飛向主角餵食） -->
           <g style="transition: transform 0.35s ease;" transform="translate(${interacted ? -35 : 0}, ${interacted ? -14 : 0})">
             <ellipse cx="222" cy="${bowlY - 4}" rx="28" ry="12" fill="#FFFFFF"/>
             <path d="M192 ${bowlY - 4} Q195 ${bowlY + 24} 222 ${bowlY + 24} Q249 ${bowlY + 24} 252 ${bowlY - 4} Z" fill="#F25C3B"/>
@@ -1443,7 +2739,6 @@
           <ellipse cx="255" cy="54" rx="26" ry="12" fill="#FFFFFF" opacity="0.9"/>
           <ellipse cx="275" cy="58" rx="20" ry="10" fill="#FFFFFF" opacity="0.9"/>
           ${characterBody(interacted ? 185 : 135, 128, 'happy')}
-          <!-- 小鞋子 -->
           <ellipse cx="${interacted ? 172 : 122}" cy="184" rx="11" ry="6" fill="#2563EB"/>
           <ellipse cx="${interacted ? 198 : 148}" cy="184" rx="11" ry="6" fill="#2563EB"/>
         </svg>
@@ -1454,7 +2749,6 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          <!-- 小食水果攤 -->
           <rect x="178" y="128" width="110" height="62" rx="10" fill="#D97706"/>
           <path d="M170 128 L184 96 H282 L296 128 Z" fill="#EF4444"/>
           <circle cx="210" cy="122" r="11" fill="#DC2626"/>
@@ -1470,29 +2764,12 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           ${characterBody(160, 126, 'happy')}
-          <!-- 白色大浴盆 -->
           <path d="M92 146 H228 L216 194 Q212 204 200 204 H120 Q108 204 104 194 Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
-          <!-- 漂浮泡泡 -->
           <circle cx="105" cy="122" r="${interacted ? 16 : 12}" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
           <circle cx="218" cy="116" r="${interacted ? 18 : 13}" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
           <circle cx="132" cy="76" r="10" fill="#FFFFFF" opacity="0.85" class="bubble-float"/>
           <circle cx="195" cy="80" r="11" fill="#FFFFFF" opacity="0.85" class="bubble-float"/>
           <text x="242" y="142" font-size="24">🐤</text>
-        </svg>
-      `;
-    }
-
-    if (theme === 'pajamas') {
-      return `
-        <svg viewBox="0 0 320 230" class="w-full h-full">
-          ${defs}
-          ${characterBody(160, 128, 'happy', `
-            <rect x="139" y="144" width="42" height="24" rx="11" fill="#93C5FD"/>
-            <circle cx="151" cy="153" r="2.3" fill="#FEF08A"/>
-            <circle cx="169" cy="158" r="2.3" fill="#FEF08A"/>
-          `)}
-          <text x="95" y="96" font-size="22" class="star-twinkle">✨</text>
-          <text x="215" y="100" font-size="22" class="star-twinkle">🌸</text>
         </svg>
       `;
     }
@@ -1506,7 +2783,6 @@
           <text x="64" y="56" font-size="18" class="star-twinkle">⭐</text>
           <text x="115" y="42" font-size="14" class="star-twinkle">✨</text>
           ${characterBody(155, 130, 'happy', `
-            <!-- 小熊公仔 -->
             <circle cx="188" cy="154" r="12" fill="#B45309"/>
             <circle cx="180" cy="144" r="4.5" fill="#B45309"/>
             <circle cx="196" cy="144" r="4.5" fill="#B45309"/>
@@ -1517,7 +2793,6 @@
       `;
     }
 
-    // sleeping 晚安瞓覺頁
     return `
       <svg viewBox="0 0 320 230" class="w-full h-full">
         ${defs}
@@ -1525,10 +2800,8 @@
         <circle cx="247" cy="44" r="17" fill="#161E38"/>
         <text x="65" y="54" font-size="18" class="star-twinkle">⭐</text>
         <text x="128" y="40" font-size="15" class="star-twinkle">✨</text>
-        <!-- 枕頭 -->
         <rect x="102" y="114" width="116" height="36" rx="16" fill="#E0E7FF"/>
         ${characterBody(160, 128, 'sleep')}
-        <!-- 溫暖小被被 -->
         <rect x="96" y="148" width="128" height="54" rx="18" fill="#60A5FA" stroke="#DBEAFE" stroke-width="3"/>
         <text x="216" y="102" font-size="18" fill="#FEF08A" font-weight="900">Zzz...</text>
       </svg>
@@ -1553,7 +2826,8 @@
       }
     }
 
-    const feedbackText = adaptTextForCharacter(page.interactFeedback);
+    const rawFeedback = isEnglishMode() ? page.feedbackEn : page.interactFeedback;
+    const feedbackText = adaptTextForCharacter(rawFeedback);
     const counterPill = document.getElementById('interact-counter-pill');
     if (counterPill) {
       counterPill.textContent = feedbackText;
@@ -1577,13 +2851,14 @@
 
     updateCharacterHeaderUI();
 
+    const isEn = isEnglishMode();
     const stageBox = document.getElementById('stage-box');
     if (stageBox) stageBox.style.background = page.bgGradient;
 
     const hintEmoji = document.getElementById('tap-hint-emoji');
     const hintText = document.getElementById('tap-hint-text');
     if (hintEmoji) hintEmoji.textContent = page.hintEmoji;
-    if (hintText) hintText.textContent = adaptTextForCharacter(page.hintText);
+    if (hintText) hintText.textContent = adaptTextForCharacter(isEn ? page.hintEn : page.hintText);
 
     const counterPill = document.getElementById('interact-counter-pill');
     if (counterPill) counterPill.classList.add('hidden');
@@ -1591,24 +2866,54 @@
     const stage = document.getElementById('stage-illustration');
     if (stage) stage.innerHTML = buildMikanIllustration(page.theme, false);
 
-    const displayStoryText = adaptTextForCharacter(page.text);
+    const displayStoryText = adaptTextForCharacter(isEn ? page.textEn : page.text);
     const storyTextEl = document.getElementById('story-text');
     if (storyTextEl) storyTextEl.textContent = displayStoryText;
 
+    // 若切換為美式英文模式且目前文字含中文或尚未快取美式英文譯文，自動翻譯並更新
+    if (isEn) {
+      const heroName = getActiveCharacterName();
+      const cacheKey = `${page.id || page.pageNumber}::${heroName}`;
+      const cached = autoTranslatedCache.get(cacheKey);
+      if (cached) {
+        page.categoryEn = cached.categoryEn;
+        page.titleEn = cached.titleEn;
+        page.hintEn = cached.hintEn;
+        page.textEn = cached.textEn;
+        page.speechEn = cached.speechEn;
+        page.feedbackEn = cached.feedbackEn;
+        if (storyTextEl) storyTextEl.textContent = adaptTextForCharacter(page.textEn);
+        if (hintText) hintText.textContent = adaptTextForCharacter(page.hintEn);
+      } else if (hasChineseCharacters(displayStoryText) || !page.textEn) {
+        if (storyTextEl) {
+          storyTextEl.textContent = `Translating to US English... ${adaptTextForCharacter(page.textEn || page.text)}`;
+        }
+        translationRequestSeq += 1;
+        const currentSeq = translationRequestSeq;
+        autoTranslatePageToAmericanEnglish(page, heroName, currentSeq);
+      }
+    }
+
+    const displayCategory = isEn ? page.categoryEn : page.category;
     const chapterBadge = document.getElementById('chapter-badge');
     if (chapterBadge) {
-      chapterBadge.textContent = `${page.category} • 第 ${appState.currentPage + 1}/${NORMALIZED_STORY_PAGES.length} 篇`;
+      chapterBadge.textContent = isEn
+        ? `${displayCategory} • ${appState.currentPage + 1}/${NORMALIZED_STORY_PAGES.length}`
+        : `${displayCategory} • 第 ${appState.currentPage + 1}/${NORMALIZED_STORY_PAGES.length} 篇`;
     }
 
     const selectorEl = document.getElementById('story-selector');
     if (selectorEl) {
-      if (selectorEl.options.length !== NORMALIZED_STORY_PAGES.length) {
-        selectorEl.innerHTML = NORMALIZED_STORY_PAGES.map((p, idx) => `<option value="${idx}">第 ${idx + 1} 篇（${p.category}）${adaptTextForCharacter(p.title)}</option>`).join('');
-      }
+      selectorEl.innerHTML = NORMALIZED_STORY_PAGES.map((p, idx) => {
+        const catLabel = isEn ? p.categoryEn : p.category;
+        const titleLabel = adaptTextForCharacter(isEn ? p.titleEn : p.title);
+        return isEn
+          ? `<option value="${idx}">#${idx + 1} (${catLabel}) ${titleLabel}</option>`
+          : `<option value="${idx}">第 ${idx + 1} 篇（${catLabel}）${titleLabel}</option>`;
+      }).join('');
       selectorEl.value = String(appState.currentPage);
     }
 
-    // 渲染每 10 篇分組的頁碼進度圓點（支援直接點擊跳頁，避免 100 個圓點過擠）
     const dotsEl = document.getElementById('page-dots');
     if (dotsEl) {
       const groupStart = Math.floor(appState.currentPage / 10) * 10;
@@ -1621,7 +2926,6 @@
       dotsEl.innerHTML = dotsHtml.join('');
     }
 
-    // 更新上一頁 / 下一頁按鈕外觀
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
     const isFirst = appState.currentPage === 0;
@@ -1632,16 +2936,25 @@
       prevBtn.className = isFirst
         ? 'rounded-3xl py-3.5 px-2 bg-stone-100 text-stone-400 font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-stone-200 opacity-60 cursor-not-allowed'
         : 'rounded-3xl py-3.5 px-2 bg-amber-100 text-mikan-deep font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-amber-300 shadow-xs transition active:scale-95 cursor-pointer';
+      prevBtn.innerHTML = isEn
+        ? '<span class="text-lg leading-none">⬅️</span><span class="leading-tight">Prev</span>'
+        : '<span class="text-lg leading-none">⬅️</span><span class="leading-tight">上一頁</span>';
     }
 
     if (nextBtn) {
-      nextBtn.innerHTML = isLast
-        ? '<span class="leading-tight">重頭再看</span><span class="text-lg leading-none">🔄</span>'
-        : '<span class="leading-tight">下一頁</span><span class="text-lg leading-none">➡️</span>';
+      if (isEn) {
+        nextBtn.innerHTML = isLast
+          ? '<span class="leading-tight">Restart</span><span class="text-lg leading-none">🔄</span>'
+          : '<span class="leading-tight">Next</span><span class="text-lg leading-none">➡️</span>';
+      } else {
+        nextBtn.innerHTML = isLast
+          ? '<span class="leading-tight">重頭再看</span><span class="text-lg leading-none">🔄</span>'
+          : '<span class="leading-tight">下一頁</span><span class="text-lg leading-none">➡️</span>';
+      }
     }
 
     if (autoSpeak) {
-      speakCantonese(adaptTextForCharacter(page.speechText));
+      speakCantonese(adaptTextForCharacter(isEn ? page.speechEn : page.speechText));
     }
   }
 
@@ -1668,26 +2981,31 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    detectCantoneseVoice();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        detectCantoneseVoice();
-      };
-      // 部分瀏覽器需多次輪詢或延遲讀取才載入全部聲線清單
-      let attempts = 0;
-      voicePollTimer = setInterval(() => {
-        attempts += 1;
-        detectCantoneseVoice();
-        if (appState.cantoneseVoices.length > 0 || attempts >= 12) {
-          clearInterval(voicePollTimer);
-          voicePollTimer = null;
-        }
-      }, 350);
+    try {
+      detectCantoneseVoice();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          try { detectCantoneseVoice(); } catch (err) {}
+        };
+        let attempts = 0;
+        voicePollTimer = setInterval(() => {
+          attempts += 1;
+          try { detectCantoneseVoice(); } catch (err) {}
+          if (appState.cantoneseVoices.length > 0 || attempts >= 12) {
+            clearInterval(voicePollTimer);
+            voicePollTimer = null;
+          }
+        }, 350);
+      }
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, unlockSpeechAndAudio, { passive: true });
+      });
+      updateMuteButtonUI();
+      renderStoryPage(true);
+    } catch (err) {
+      const storyTextEl = document.getElementById('story-text');
+      if (storyTextEl) storyTextEl.textContent = '故事載入完成，請按「下一頁」或「重聽」開始！';
     }
-    ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
-      window.addEventListener(evtName, unlockSpeechAndAudio, { passive: true });
-    });
-    renderStoryPage(true);
   });
 </script>
 </body>
