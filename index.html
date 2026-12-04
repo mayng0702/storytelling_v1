@@ -316,59 +316,80 @@
         osc.stop(now + 0.19);
       } else if (type === 'lullaby') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(392, now);
-        osc.frequency.setValueAtTime(330, now + 0.18);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        osc.start(now);
-        osc.stop(now + 0.46);
-      } else {
-        osc.type = 'sine';
         osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        gain.gain.setValueAtTime(0.13, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.frequency.setValueAtTime(392.0, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.start(now);
-        osc.stop(now + 0.29);
+        osc.stop(now + 0.44);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
       }
     } catch (err) {}
   }
 
-  // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）語音
+  // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）語音，絕不退回 zh-TW 或普通話
   function detectCantoneseVoice() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
-    const hkVoice = voices.find((v) => /zh[-_]HK/i.test(v.lang))
-      || voices.find((v) => /cantonese|hong\s*kong|粵語|廣東話/i.test(v.name))
-      || voices.find((v) => /zh[-_]TW|zh[-_]CN|zh/i.test(v.lang));
-    appState.cantoneseVoice = hkVoice || null;
     const badge = document.getElementById('voice-status-badge');
+
+    // 嚴格比對廣東話 / 粵語語音（排除普通話 zh-TW / zh-CN / mandarin）
+    const isCantoneseVoice = (v) => {
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      const name = String(v.name || '').toLowerCase();
+      if (/cmn|mandarin|putonghua|普通話|國語|zh-tw|zh-cn|zh-sg/i.test(`${lang} ${name}`)) {
+        return false;
+      }
+      return lang === 'zh-hk'
+        || lang.startsWith('zh-hk-')
+        || lang === 'zh-mo'
+        || lang.startsWith('zh-mo-')
+        || lang === 'yue-hk'
+        || lang.startsWith('yue')
+        || /cantonese|hong\s*kong|macao|macau|粵語|廣東話|香港/i.test(name);
+    };
+
+    // 優先挑選香港粵語（zh-HK）語音
+    const hkVoice = voices.find((v) => {
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      return isCantoneseVoice(v) && (lang.includes('zh-hk') || lang.includes('yue'));
+    }) || voices.find(isCantoneseVoice) || null;
+
+    appState.cantoneseVoice = hkVoice;
     if (badge) {
-      if (hkVoice && /hk|cantonese|hong/i.test(`${hkVoice.lang} ${hkVoice.name}`)) {
-        badge.textContent = '粵語真人語音已就緒（zh-HK）';
-      } else if (hkVoice) {
-        badge.textContent = `中文語音朗讀中（${hkVoice.lang}）`;
+      if (hkVoice) {
+        badge.textContent = `已鎖定粵語廣東話（${hkVoice.lang}）`;
       } else {
-        badge.textContent = '粵語有聲繪本（2歲親子版）';
+        badge.textContent = '⚠️ 未偵測到廣東話語音（已停用普通話）';
       }
     }
     return appState.cantoneseVoice;
   }
 
-  // 粵語有聲朗讀核心函數（專為 2 歲幼兒調整溫柔較慢語速與親切音調）
+  // 粵語有聲朗讀核心函數（強制指定 zh-HK 廣東話，若無粵語語音則不以普通話朗讀）
   function speakCantonese(textToRead) {
     if (appState.isMuted) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(textToRead);
       const voice = appState.cantoneseVoice || detectCantoneseVoice();
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang || 'zh-HK';
-      } else {
-        utterance.lang = 'zh-HK';
+      if (!voice) {
+        const badge = document.getElementById('voice-status-badge');
+        if (badge) {
+          badge.textContent = '⚠️ 裝置未裝粵語包（請於系統設定加入廣東話）';
+        }
+        return;
       }
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      utterance.voice = voice;
+      utterance.lang = 'zh-HK';
       utterance.rate = 0.85;  // 適合 2 歲幼兒聆聽的清晰慢語速
       utterance.pitch = 1.15; // 親切溫暖的說故事語調
       utterance.volume = 1;
