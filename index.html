@@ -1,0 +1,664 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>蜜柑男孩的一天 - 粵語有聲故事書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+HK:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'cream-bg': '#FFF9EB',
+          'mikan-orange': '#FF8C1A',
+          'mikan-deep': '#E66800',
+          'mikan-light': '#FFE4B8',
+          'sky-btn': '#E3F4FF',
+          'sky-text': '#0284C7',
+          'cocoa-text': '#4A2B11'
+        },
+        fontFamily: {
+          sans: ['Noto Sans HK', 'sans-serif'],
+          display: ['Fredoka', 'Noto Sans HK', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  html, body {
+    background-color: #FFF9EB;
+    color: #4A2B11;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .story-frame {
+    background-color: #FFFDF8;
+    border: 4px solid #FFD28A;
+    border-radius: 36px;
+    box-shadow: 0 12px 30px rgba(230, 104, 0, 0.14);
+  }
+  @keyframes gentleBob {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.03); }
+  }
+  .mikan-bob {
+    animation: gentleBob 2.4s ease-in-out infinite;
+  }
+  @keyframes popBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.16) rotate(-4deg); }
+    70% { transform: scale(0.95) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .mikan-pop {
+    animation: popBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes floatBubble {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+    50% { transform: translateY(-10px) scale(1.08); opacity: 1; }
+  }
+  .bubble-float {
+    animation: floatBubble 2.2s ease-in-out infinite;
+  }
+  @keyframes twinkleStar {
+    0%, 100% { opacity: 0.45; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+  .star-twinkle {
+    animation: twinkleStar 2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body class="min-h-dvh flex flex-col items-center justify-center p-3 sm:p-5 font-sans">
+
+<main class="w-full max-w-md story-frame p-4 sm:p-5 flex flex-col justify-between gap-4">
+  <!-- 頂部標題與語音狀態 -->
+  <div class="flex items-center justify-between px-1">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🍊</span>
+      <div>
+        <h1 class="font-display font-black text-lg text-mikan-deep leading-tight">蜜柑男孩的一天</h1>
+        <p id="voice-status-badge" class="text-[11px] font-bold text-amber-700/80">粵語有聲繪本（2歲親子版）</p>
+      </div>
+    </div>
+    <button type="button" onclick="replayCurrentSpeech()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 transition text-mikan-deep font-black text-xs px-3 py-1.5 rounded-full border border-amber-300 flex items-center gap-1 shadow-2xs">
+      <span>🔊</span><span>重聽粵語</span>
+    </button>
+  </div>
+
+  <!-- 互動插畫舞台（點擊蜜柑男孩觸發可愛互動與音效） -->
+  <div id="stage-box" onclick="triggerStageInteraction()" class="relative w-full h-64 sm:h-72 rounded-3xl overflow-hidden cursor-pointer transition-colors duration-500 flex items-center justify-center shadow-inner border-2 border-amber-200/70">
+    <!-- 右上角互動提示膠囊（對齊參考圖設計） -->
+    <div id="tap-hint-pill" class="absolute top-3.5 right-3.5 z-20 bg-white/95 px-3.5 py-1.5 rounded-full shadow-md border border-amber-200 flex items-center gap-1.5 text-xs sm:text-sm font-black text-mikan-deep">
+      <span id="tap-hint-emoji">👆</span>
+      <span id="tap-hint-text">點一點餵食！</span>
+    </div>
+
+    <!-- 左上角互動次數小徽章 -->
+    <div id="interact-counter-pill" class="hidden absolute top-3.5 left-3.5 z-20 bg-mikan-orange text-white text-xs font-black px-2.5 py-1 rounded-full shadow">
+      ✨ 好棒 +1
+    </div>
+
+    <!-- 動態 SVG 插畫容器 -->
+    <div id="stage-illustration" class="w-full h-full flex items-center justify-center"></div>
+  </div>
+
+  <!-- 頁碼進度圓點 -->
+  <div id="page-dots" class="flex items-center justify-center gap-2 pt-0.5"></div>
+
+  <!-- 故事大字課文區（適合 2 歲幼兒與家長共讀） -->
+  <div class="min-h-[6.5rem] flex items-center justify-center px-2 text-center">
+    <p id="story-text" class="text-cocoa-text font-black text-xl sm:text-2xl leading-relaxed tracking-wide">
+      載入故事中...
+    </p>
+  </div>
+
+  <!-- 底部三大功能按鈕：上一頁 / 靜音 / 下一頁（還原參考圖直排大按鈕） -->
+  <div class="grid grid-cols-3 gap-2.5 pt-1">
+    <button type="button" id="prev-btn" onclick="changePage(-1)" class="rounded-3xl py-3.5 px-2 bg-stone-100 text-stone-400 font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-stone-200 transition active:scale-95">
+      <span class="text-lg leading-none">⬅️</span>
+      <span class="leading-tight">上一頁</span>
+    </button>
+
+    <button type="button" id="mute-btn" onclick="toggleMute()" class="rounded-3xl py-3.5 px-2 bg-sky-btn text-sky-text font-black text-base flex items-center justify-center gap-1.5 border-2 border-sky-200 shadow-xs transition active:scale-95">
+      <span id="mute-icon" class="text-xl">🔊</span>
+      <span id="mute-label">朗讀中</span>
+    </button>
+
+    <button type="button" id="next-btn" onclick="changePage(1)" class="rounded-3xl py-3.5 px-2 bg-mikan-orange text-white font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-mikan-deep shadow-md transition active:scale-95">
+      <span class="leading-tight">下一頁</span>
+      <span class="text-lg leading-none">➡️</span>
+    </button>
+  </div>
+</main>
+
+<script>
+  // 8 頁 2 歲兒童粵語故事書資料（涵蓋：睡醒吃飯、去街買野食、洗澡玩泡泡、晚安瞓覺）
+  const STORY_PAGES = [
+    {
+      id: 'wake-eat',
+      theme: 'eat',
+      bgGradient: 'linear-gradient(180deg, #FFE8C2 0%, #FFD596 62%, #F6B965 62%, #ECA142 100%)',
+      hintEmoji: '👆',
+      hintText: '點一點餵食！',
+      text: '肚仔餓「咕嚕咕嚕」響！蜜柑男孩坐定定準備開餐啦！',
+      speechText: '肚仔餓，咕嚕咕嚕響！蜜柑男孩坐定定，準備開餐啦！',
+      interactFeedback: '「啊——唔！白飯好好味呀！」'
+    },
+    {
+      id: 'eat-yummy',
+      theme: 'eat-full',
+      bgGradient: 'linear-gradient(180deg, #FFEAD1 0%, #FFD7A3 62%, #F5B763 62%, #E89D3C 100%)',
+      hintEmoji: '🥄',
+      hintText: '點一點吃一口！',
+      text: '咕嚕咕嚕，一口白飯，一口紅蘿蔔，肚仔圓滾滾真開心！',
+      speechText: '咕嚕咕嚕，一口白飯，一口紅蘿蔔，肚仔圓滾滾，真開心！',
+      interactFeedback: '「一口、兩口，食晒成碗飯！」'
+    },
+    {
+      id: 'go-street',
+      theme: 'street-walk',
+      bgGradient: 'linear-gradient(180deg, #DFF3FF 0%, #BCE6FF 64%, #F8DFB4 64%, #E8C589 100%)',
+      hintEmoji: '👟',
+      hintText: '點一點出發去街！',
+      text: '穿上小鞋子，踏踏踏！蜜柑男孩開心出發去街街買野食囉！',
+      speechText: '穿上小鞋子，踏踏踏！蜜柑男孩開心出發去街街買野食囉！',
+      interactFeedback: '「踏踏踏，去街街買野食囉！」'
+    },
+    {
+      id: 'buy-food',
+      theme: 'street-shop',
+      bgGradient: 'linear-gradient(180deg, #FFF0D6 0%, #FFE0AD 64%, #F3C47E 64%, #E2A856 100%)',
+      hintEmoji: '🍎',
+      hintText: '點一點買生果！',
+      text: '街街有紅蘋果同黃香蕉！蜜柑男孩手指指：「買返屋企食囉！」',
+      speechText: '街街有紅蘋果同黃香蕉！蜜柑男孩手指指：買返屋企食囉！',
+      interactFeedback: '「買蘋果，買香蕉，真係好味！」'
+    },
+    {
+      id: 'bath-bubbles',
+      theme: 'bath',
+      bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 60%, #7BD7FF 60%, #52C4F7 100%)',
+      hintEmoji: '🫧',
+      hintText: '點一點篤泡泡！',
+      text: '玩了一整天要洗澡囉！嘩啦啦，好多小泡泡，洗洗手、搓搓腳！',
+      speechText: '玩了一整天要洗澡囉！嘩啦啦，好多小泡泡，洗洗手，搓搓腳！',
+      interactFeedback: '「噗！泡泡飛起啦，好乾淨呀！」'
+    },
+    {
+      id: 'clean-pajamas',
+      theme: 'pajamas',
+      bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)',
+      hintEmoji: '✨',
+      hintText: '點一點香噴噴！',
+      text: '擦乾小身體，換上軟綿綿睡衣。「好乾淨，好舒服，蜜柑男孩香噴噴！」',
+      speechText: '擦乾小身體，換上軟綿綿睡衣。好乾淨，好舒服，蜜柑男孩香噴噴！',
+      interactFeedback: '「香噴噴，準備上床瞓覺覺囉！」'
+    },
+    {
+      id: 'goodnight-bear',
+      theme: 'bedtime',
+      bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)',
+      hintEmoji: '🧸',
+      hintText: '點一點抱抱小熊！',
+      text: '月亮公公升起來了。蜜柑男孩抱抱小熊公仔：「月亮公公，晚安。」',
+      speechText: '月亮公公升起來了。蜜柑男孩抱抱小熊公仔：月亮公公，晚安。',
+      interactFeedback: '「小熊熊，晚安；月亮公公，晚安。」'
+    },
+    {
+      id: 'sweet-dreams',
+      theme: 'sleeping',
+      bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)',
+      hintEmoji: '🌙',
+      hintText: '點一點聽搖籃曲！',
+      text: '呼……呼……蜜柑男孩蓋好小被被，閉上眼進入甜甜夢鄉。晚安！',
+      speechText: '呼，呼，蜜柑男孩蓋好小被被，閉上眼進入甜甜夢鄉。晚安！',
+      interactFeedback: '「呼……晚安，做個甜甜嘅好夢！」'
+    }
+  ];
+
+  const appState = {
+    currentPage: 0,
+    isMuted: false,
+    interactCount: 0,
+    cantoneseVoice: null
+  };
+
+  let audioCtx = null;
+
+  // 初始化溫柔音效（無需外部音檔，純 Web Audio API 產生兒童互動音效）
+  function playGentleChime(type) {
+    if (appState.isMuted) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'bubble') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } else if (type === 'lullaby') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(392, now);
+        osc.frequency.setValueAtTime(330, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.29);
+      }
+    } catch (err) {}
+  }
+
+  // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）語音
+  function detectCantoneseVoice() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const hkVoice = voices.find((v) => /zh[-_]HK/i.test(v.lang))
+      || voices.find((v) => /cantonese|hong\s*kong|粵語|廣東話/i.test(v.name))
+      || voices.find((v) => /zh[-_]TW|zh[-_]CN|zh/i.test(v.lang));
+    appState.cantoneseVoice = hkVoice || null;
+    const badge = document.getElementById('voice-status-badge');
+    if (badge) {
+      if (hkVoice && /hk|cantonese|hong/i.test(`${hkVoice.lang} ${hkVoice.name}`)) {
+        badge.textContent = '粵語真人語音已就緒（zh-HK）';
+      } else if (hkVoice) {
+        badge.textContent = `中文語音朗讀中（${hkVoice.lang}）`;
+      } else {
+        badge.textContent = '粵語有聲繪本（2歲親子版）';
+      }
+    }
+    return appState.cantoneseVoice;
+  }
+
+  // 粵語有聲朗讀核心函數（專為 2 歲幼兒調整溫柔較慢語速與親切音調）
+  function speakCantonese(textToRead) {
+    if (appState.isMuted) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      const voice = appState.cantoneseVoice || detectCantoneseVoice();
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || 'zh-HK';
+      } else {
+        utterance.lang = 'zh-HK';
+      }
+      utterance.rate = 0.85;  // 適合 2 歲幼兒聆聽的清晰慢語速
+      utterance.pitch = 1.15; // 親切溫暖的說故事語調
+      utterance.volume = 1;
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {}
+  }
+
+  function replayCurrentSpeech() {
+    if (appState.isMuted) {
+      appState.isMuted = false;
+      updateMuteButtonUI();
+    }
+    const page = STORY_PAGES[appState.currentPage];
+    if (page) speakCantonese(page.speechText);
+  }
+
+  function toggleMute() {
+    appState.isMuted = !appState.isMuted;
+    if (appState.isMuted) {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (err) {}
+    } else {
+      const page = STORY_PAGES[appState.currentPage];
+      if (page) speakCantonese(page.speechText);
+    }
+    updateMuteButtonUI();
+  }
+
+  function updateMuteButtonUI() {
+    const btn = document.getElementById('mute-btn');
+    const icon = document.getElementById('mute-icon');
+    const label = document.getElementById('mute-label');
+    if (!btn || !icon || !label) return;
+    if (appState.isMuted) {
+      btn.className = 'rounded-3xl py-3.5 px-2 bg-rose-50 text-rose-600 font-black text-base flex items-center justify-center gap-1.5 border-2 border-rose-200 shadow-xs transition active:scale-95';
+      icon.textContent = '🔇';
+      label.textContent = '靜音';
+    } else {
+      btn.className = 'rounded-3xl py-3.5 px-2 bg-sky-btn text-sky-text font-black text-base flex items-center justify-center gap-1.5 border-2 border-sky-200 shadow-xs transition active:scale-95';
+      icon.textContent = '🔊';
+      label.textContent = '朗讀中';
+    }
+  }
+
+  // 繪製蜜柑男孩角色與每頁專屬場景 SVG（還原上傳玩具公仔與繪本圓潤橘子頭綠葉造型）
+  function buildMikanIllustration(theme, interacted) {
+    const mikanBody = (cx, cy, expression = 'happy', extra = '') => {
+      const eyes = expression === 'sleep'
+        ? `<path d="M${cx - 22} ${cy - 4} Q${cx - 15} ${cy + 2} ${cx - 8} ${cy - 4}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>
+           <path d="M${cx + 8} ${cy - 4} Q${cx + 15} ${cy + 2} ${cx + 22} ${cy - 4}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<circle cx="${cx - 15}" cy="${cy - 5}" r="5.2" fill="#2C1808"/>
+           <circle cx="${cx + 15}" cy="${cy - 5}" r="5.2" fill="#2C1808"/>
+           <circle cx="${cx - 16.5}" cy="${cy - 6.5}" r="1.6" fill="#FFFFFF"/>
+           <circle cx="${cx + 13.5}" cy="${cy - 6.5}" r="1.6" fill="#FFFFFF"/>`;
+
+      const mouth = expression === 'open'
+        ? `<ellipse cx="${cx}" cy="${cy + 9}" rx="8.5" ry="9.5" fill="#B91C1C"/>
+           <ellipse cx="${cx}" cy="${cy + 13}" rx="5" ry="3.5" fill="#F87171"/>`
+        : expression === 'sleep'
+          ? `<circle cx="${cx}" cy="${cy + 9}" r="4.5" fill="#D9482B"/>`
+          : `<path d="M${cx - 12} ${cy + 6} Q${cx} ${cy + 17} ${cx + 12} ${cy + 6}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>`;
+
+      return `
+        <g id="mikan-character" class="mikan-bob">
+          <!-- 底部柔和投影 -->
+          <ellipse cx="${cx}" cy="${cy + 58}" rx="34" ry="8" fill="rgba(120, 62, 10, 0.2)"/>
+          <!-- 橘色小腳腳 -->
+          <rect x="${cx - 20}" y="${cy + 36}" width="15" height="20" rx="7.5" fill="#FF7B00"/>
+          <rect x="${cx + 5}" y="${cy + 36}" width="15" height="20" rx="7.5" fill="#FF7B00"/>
+          <!-- 圓滾滾橘色小身體 -->
+          <rect x="${cx - 22}" y="${cy + 16}" width="44" height="30" rx="15" fill="url(#mikanBodyGrad)"/>
+          <!-- 橘色小手手 -->
+          <circle cx="${cx - 25}" cy="${cy + 28}" r="7.5" fill="#FF8C1A"/>
+          <circle cx="${cx + 25}" cy="${cy + 28}" r="7.5" fill="#FF8C1A"/>
+          <!-- 標誌性扁圓蜜柑大頭 -->
+          <ellipse cx="${cx}" cy="${cy - 4}" rx="42" ry="31" fill="url(#mikanHeadGrad)"/>
+          <!-- 頭頂翠綠小葉子與蒂頭 -->
+          <rect x="${cx - 3}" y="${cy - 40}" width="6" height="8" rx="3" fill="#4D9E2A"/>
+          <path d="M${cx + 1} ${cy - 37} Q${cx + 18} ${cy - 44} ${cx + 24} ${cy - 33} Q${cx + 11} ${cy - 29} ${cx + 1} ${cy - 35} Z" fill="#5CC232"/>
+          <!-- 紅撲撲腮紅 -->
+          <ellipse cx="${cx - 26}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FF4D4D" opacity="0.5"/>
+          <ellipse cx="${cx + 26}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FF4D4D" opacity="0.5"/>
+          ${eyes}
+          ${mouth}
+          ${extra}
+        </g>
+      `;
+    };
+
+    const defs = `
+      <defs>
+        <radialGradient id="mikanHeadGrad" cx="38%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFB84D"/>
+          <stop offset="60%" stop-color="#FF8C1A"/>
+          <stop offset="100%" stop-color="#E66800"/>
+        </radialGradient>
+        <linearGradient id="mikanBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FF9429"/>
+          <stop offset="100%" stop-color="#E66800"/>
+        </linearGradient>
+      </defs>
+    `;
+
+    if (theme === 'eat') {
+      const bowlY = interacted ? 148 : 168;
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          ${mikanBody(115, 128, 'open')}
+          <!-- 白飯碗（點擊時會飛向蜜柑男孩餵食） -->
+          <g style="transition: transform 0.35s ease;" transform="translate(${interacted ? -35 : 0}, ${interacted ? -14 : 0})">
+            <ellipse cx="222" cy="${bowlY - 4}" rx="28" ry="12" fill="#FFFFFF"/>
+            <path d="M192 ${bowlY - 4} Q195 ${bowlY + 24} 222 ${bowlY + 24} Q249 ${bowlY + 24} 252 ${bowlY - 4} Z" fill="#F25C3B"/>
+            ${interacted ? '<text x="222" y="122" text-anchor="middle" font-size="22">✨</text>' : ''}
+          </g>
+        </svg>
+      `;
+    }
+
+    if (theme === 'eat-full') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          ${mikanBody(125, 128, 'happy', '<text x="172" y="96" font-size="22">🥕</text>')}
+          <ellipse cx="224" cy="166" rx="26" ry="10" fill="#FFF7ED"/>
+          <path d="M196 166 Q199 192 224 192 Q249 192 252 166 Z" fill="#F25C3B"/>
+          <circle cx="215" cy="162" r="5" fill="#FF7A1A"/>
+          <circle cx="231" cy="163" r="5" fill="#FF7A1A"/>
+          ${interacted ? '<text x="125" y="72" text-anchor="middle" font-size="24">💖</text>' : ''}
+        </svg>
+      `;
+    }
+
+    if (theme === 'street-walk') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          <circle cx="54" cy="48" r="22" fill="#FDE047"/>
+          <ellipse cx="255" cy="54" rx="26" ry="12" fill="#FFFFFF" opacity="0.9"/>
+          <ellipse cx="275" cy="58" rx="20" ry="10" fill="#FFFFFF" opacity="0.9"/>
+          ${mikanBody(interacted ? 185 : 135, 128, 'happy')}
+          <!-- 小鞋子 -->
+          <ellipse cx="${interacted ? 172 : 122}" cy="184" rx="11" ry="6" fill="#2563EB"/>
+          <ellipse cx="${interacted ? 198 : 148}" cy="184" rx="11" ry="6" fill="#2563EB"/>
+        </svg>
+      `;
+    }
+
+    if (theme === 'street-shop') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          <!-- 小食水果攤 -->
+          <rect x="178" y="128" width="110" height="62" rx="10" fill="#D97706"/>
+          <path d="M170 128 L184 96 H282 L296 128 Z" fill="#EF4444"/>
+          <circle cx="210" cy="122" r="11" fill="#DC2626"/>
+          <path d="M210 111 L213 105" stroke="#16A34A" stroke-width="2.5"/>
+          <path d="M242 124 Q256 108 270 122 Q256 130 242 124 Z" fill="#FACC15"/>
+          ${mikanBody(112, 130, 'open', interacted ? '<circle cx="152" cy="144" r="10" fill="#DC2626"/>' : '')}
+        </svg>
+      `;
+    }
+
+    if (theme === 'bath') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          ${mikanBody(160, 126, 'happy')}
+          <!-- 白色大浴盆 -->
+          <path d="M92 146 H228 L216 194 Q212 204 200 204 H120 Q108 204 104 194 Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
+          <!-- 漂浮泡泡 -->
+          <circle cx="105" cy="122" r="${interacted ? 16 : 12}" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
+          <circle cx="218" cy="116" r="${interacted ? 18 : 13}" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
+          <circle cx="132" cy="76" r="10" fill="#FFFFFF" opacity="0.85" class="bubble-float"/>
+          <circle cx="195" cy="80" r="11" fill="#FFFFFF" opacity="0.85" class="bubble-float"/>
+          <text x="242" y="142" font-size="24">🐤</text>
+        </svg>
+      `;
+    }
+
+    if (theme === 'pajamas') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          ${mikanBody(160, 128, 'happy', `
+            <rect x="137" y="144" width="46" height="31" rx="14" fill="#93C5FD"/>
+            <circle cx="150" cy="155" r="2.5" fill="#FEF08A"/>
+            <circle cx="170" cy="162" r="2.5" fill="#FEF08A"/>
+            <circle cx="155" cy="168" r="2.5" fill="#FEF08A"/>
+          `)}
+          <text x="95" y="102" font-size="22" class="star-twinkle">✨</text>
+          <text x="215" y="106" font-size="22" class="star-twinkle">🌸</text>
+        </svg>
+      `;
+    }
+
+    if (theme === 'bedtime') {
+      return `
+        <svg viewBox="0 0 320 230" class="w-full h-full">
+          ${defs}
+          <circle cx="255" cy="52" r="20" fill="#FEF08A"/>
+          <circle cx="246" cy="46" r="17" fill="#1E294B"/>
+          <text x="64" y="56" font-size="18" class="star-twinkle">⭐</text>
+          <text x="115" y="42" font-size="14" class="star-twinkle">✨</text>
+          ${mikanBody(155, 130, 'happy', `
+            <!-- 小熊公仔 -->
+            <circle cx="188" cy="154" r="12" fill="#B45309"/>
+            <circle cx="180" cy="144" r="4.5" fill="#B45309"/>
+            <circle cx="196" cy="144" r="4.5" fill="#B45309"/>
+            <circle cx="188" cy="156" r="5" fill="#FDE68A"/>
+          `)}
+          ${interacted ? '<text x="155" y="74" text-anchor="middle" font-size="22">💕</text>' : ''}
+        </svg>
+      `;
+    }
+
+    // sleeping 晚安瞓覺頁
+    return `
+      <svg viewBox="0 0 320 230" class="w-full h-full">
+        ${defs}
+        <circle cx="256" cy="50" r="20" fill="#FEF08A"/>
+        <circle cx="247" cy="44" r="17" fill="#161E38"/>
+        <text x="65" y="54" font-size="18" class="star-twinkle">⭐</text>
+        <text x="128" y="40" font-size="15" class="star-twinkle">✨</text>
+        <!-- 枕頭 -->
+        <rect x="102" y="114" width="116" height="36" rx="16" fill="#E0E7FF"/>
+        ${mikanBody(160, 128, 'sleep')}
+        <!-- 溫暖小被被 -->
+        <rect x="96" y="148" width="128" height="54" rx="18" fill="#60A5FA" stroke="#DBEAFE" stroke-width="3"/>
+        <text x="216" y="102" font-size="18" fill="#FEF08A" font-weight="900">Zzz...</text>
+      </svg>
+    `;
+  }
+
+  // 點擊插畫舞台時的親子互動反饋
+  function triggerStageInteraction() {
+    const page = STORY_PAGES[appState.currentPage];
+    if (!page) return;
+    appState.interactCount += 1;
+
+    const stage = document.getElementById('stage-illustration');
+    if (stage) {
+      stage.innerHTML = buildMikanIllustration(page.theme, true);
+      const charEl = document.getElementById('mikan-character');
+      if (charEl) {
+        charEl.classList.remove('mikan-pop');
+        void charEl.offsetWidth;
+        charEl.classList.add('mikan-pop');
+      }
+    }
+
+    const counterPill = document.getElementById('interact-counter-pill');
+    if (counterPill) {
+      counterPill.textContent = page.interactFeedback;
+      counterPill.classList.remove('hidden');
+    }
+
+    if (page.theme === 'bath') {
+      playGentleChime('bubble');
+    } else if (page.theme === 'bedtime' || page.theme === 'sleeping') {
+      playGentleChime('lullaby');
+    } else {
+      playGentleChime('happy');
+    }
+
+    speakCantonese(page.interactFeedback.replace(/[「」]/g, ''));
+  }
+
+  function renderStoryPage(autoSpeak = true) {
+    const page = STORY_PAGES[appState.currentPage];
+    if (!page) return;
+
+    const stageBox = document.getElementById('stage-box');
+    if (stageBox) stageBox.style.background = page.bgGradient;
+
+    const hintEmoji = document.getElementById('tap-hint-emoji');
+    const hintText = document.getElementById('tap-hint-text');
+    if (hintEmoji) hintEmoji.textContent = page.hintEmoji;
+    if (hintText) hintText.textContent = page.hintText;
+
+    const counterPill = document.getElementById('interact-counter-pill');
+    if (counterPill) counterPill.classList.add('hidden');
+
+    const stage = document.getElementById('stage-illustration');
+    if (stage) stage.innerHTML = buildMikanIllustration(page.theme, false);
+
+    const storyTextEl = document.getElementById('story-text');
+    if (storyTextEl) storyTextEl.textContent = page.text;
+
+    // 渲染頁碼圓點（支援直接點擊跳頁）
+    const dotsEl = document.getElementById('page-dots');
+    if (dotsEl) {
+      dotsEl.innerHTML = STORY_PAGES.map((_, idx) => {
+        const isActive = idx === appState.currentPage;
+        return `<button type="button" onclick="goToPage(${idx})" aria-label="第 ${idx + 1} 頁" class="h-3.5 rounded-full transition-all ${isActive ? 'w-7 bg-mikan-orange shadow-xs' : 'w-3.5 bg-amber-200 hover:bg-amber-300'}"></button>`;
+      }).join('');
+    }
+
+    // 更新上一頁 / 下一頁按鈕外觀
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const isFirst = appState.currentPage === 0;
+    const isLast = appState.currentPage === STORY_PAGES.length - 1;
+
+    if (prevBtn) {
+      prevBtn.disabled = isFirst;
+      prevBtn.className = isFirst
+        ? 'rounded-3xl py-3.5 px-2 bg-stone-100 text-stone-400 font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-stone-200 opacity-60 cursor-not-allowed'
+        : 'rounded-3xl py-3.5 px-2 bg-amber-100 text-mikan-deep font-black text-base flex flex-col items-center justify-center gap-1 border-2 border-amber-300 shadow-xs transition active:scale-95 cursor-pointer';
+    }
+
+    if (nextBtn) {
+      nextBtn.innerHTML = isLast
+        ? '<span class="leading-tight">重頭再看</span><span class="text-lg leading-none">🔄</span>'
+        : '<span class="leading-tight">下一頁</span><span class="text-lg leading-none">➡️</span>';
+    }
+
+    if (autoSpeak) {
+      speakCantonese(page.speechText);
+    }
+  }
+
+  function changePage(delta) {
+    const nextIdx = appState.currentPage + delta;
+    if (nextIdx >= STORY_PAGES.length) {
+      appState.currentPage = 0;
+    } else if (nextIdx < 0) {
+      appState.currentPage = 0;
+    } else {
+      appState.currentPage = nextIdx;
+    }
+    renderStoryPage(true);
+  }
+
+  function goToPage(index) {
+    if (index < 0 || index >= STORY_PAGES.length) return;
+    appState.currentPage = index;
+    renderStoryPage(true);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    detectCantoneseVoice();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = detectCantoneseVoice;
+    }
+    renderStoryPage(true);
+  });
+</script>
+</body>
+</html>
+```
