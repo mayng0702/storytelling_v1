@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>蜜柑男孩的一天 - 粵語有聲故事書</title>
+<title>鬼鬼公仔的一天 - 粵語有聲故事書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+HK:wght@500;700;900&display=swap" rel="stylesheet">
@@ -66,6 +66,13 @@
   .bubble-float {
     animation: floatBubble 2.2s ease-in-out infinite;
   }
+  @keyframes ghostFloat {
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+    50% { transform: translateY(-7px) rotate(1.5deg); }
+  }
+  .ghost-float {
+    animation: ghostFloat 2.5s ease-in-out infinite;
+  }
   @keyframes twinkleStar {
     0%, 100% { opacity: 0.45; transform: scale(0.9); }
     50% { opacity: 1; transform: scale(1.15); }
@@ -81,17 +88,25 @@
   <!-- 頂部標題與語音狀態 -->
   <div class="flex items-center justify-between px-1 gap-2">
     <div class="flex items-center gap-2 min-w-0">
-      <span class="text-2xl shrink-0">🍊</span>
+      <span id="header-character-icon" class="text-2xl shrink-0">👻</span>
       <div class="min-w-0">
-        <h1 class="font-display font-black text-lg text-mikan-deep leading-tight truncate">蜜柑男孩 100 篇故事書</h1>
+        <h1 id="main-story-title" class="font-display font-black text-base sm:text-lg text-mikan-deep leading-tight truncate">鬼鬼公仔 100 篇故事書</h1>
         <p id="voice-status-badge" class="text-[11px] font-bold text-amber-700/80 truncate">粵語有聲繪本（2歲親子版）</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
+      <div role="group" aria-label="選擇故事主角" class="bg-amber-100/90 p-0.5 rounded-full border border-amber-300 flex items-center gap-0.5 shadow-2xs">
+        <button type="button" id="select-char-ghost" onclick="setCharacterTheme('ghost')" class="px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs">
+          <span>👻</span><span>鬼鬼公仔</span>
+        </button>
+        <button type="button" id="select-char-mikan" onclick="setCharacterTheme('mikan')" class="px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70">
+          <span>🍊</span><span>蜜柑男孩</span>
+        </button>
+      </div>
       <button type="button" onclick="toggleVoiceConfigPanel()" aria-label="聲音設定" class="bg-white hover:bg-amber-50 active:scale-95 transition text-mikan-deep font-black text-xs px-2.5 py-1.5 rounded-full border border-amber-300 flex items-center gap-1 shadow-2xs">
         <span>🎛️</span><span>聲線</span>
       </button>
-      <button type="button" onclick="replayCurrentSpeech()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 transition text-mikan-deep font-black text-xs px-3 py-1.5 rounded-full border border-amber-300 flex items-center gap-1 shadow-2xs">
+      <button type="button" onclick="forceUnlockAndSpeakCurrent()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 transition text-mikan-deep font-black text-xs px-2.5 py-1.5 rounded-full border border-amber-300 flex items-center gap-1 shadow-2xs">
         <span>🔊</span><span>重聽</span>
       </button>
     </div>
@@ -204,110 +219,110 @@
 </main>
 
 <script>
-  // 50 篇 2 歲兒童粵語有聲故事書資料（涵蓋：天氣、交通、上學、買新衣服、吃不同食物、分享食物、認識新朋友、親親家人）
+  // 100 篇 2 歲兒童卡通鬼鬼公仔粵語有聲故事書資料（涵蓋：天氣、交通、上學、買新衣服、吃不同食物、分享食物、認識新朋友、親親家人、吃零食、玩玩具、煮飯、洗頭、洗手、看故事書、睇電影）
   const STORY_PAGES = [
     // 一、天氣主題（第 1 - 7 篇）
-    { id: 'w1', category: '☀️ 天氣', title: '太陽公公笑瞇瞇', theme: 'weather-sun', bgGradient: 'linear-gradient(180deg, #FFF3B0 0%, #FFE066 64%, #F4C95D 64%, #E5B23B 100%)', hintEmoji: '☀️', hintText: '點一點太陽公公！', text: '太陽公公出來了，天氣好溫暖！蜜柑男孩伸個大懶腰：「早安，太陽公公！」', speechText: '太陽公公出來了，天氣好溫暖！蜜柑男孩伸個大懶腰：早安，太陽公公！', interactFeedback: '「好暖笠笠呀，出去玩囉！」' },
-    { id: 'w2', category: '☀️ 天氣', title: '白雲朵朵飄呀飄', theme: 'weather-cloud', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #9CE08F 64%, #73C865 100%)', hintEmoji: '☁️', hintText: '點一點白雲朵！', text: '藍藍天空有白雲，像軟綿綿的棉花糖。蜜柑男孩抬頭看：「白雲飄呀飄！」', speechText: '藍藍天空有白雲，像軟綿綿的棉花糖。蜜柑男孩抬頭看：白雲飄呀飄！', interactFeedback: '「白雲好似棉花糖呀！」' },
-    { id: 'w3', category: '☀️ 天氣', title: '滴答滴答下雨啦', theme: 'weather-rain', bgGradient: 'linear-gradient(180deg, #CBD5E1 0%, #94A3B8 64%, #7DD3FC 64%, #38BDF8 100%)', hintEmoji: '☂️', hintText: '點一點撐小雨傘！', text: '滴答滴答下雨啦！蜜柑男孩撐起黃色小雨傘，踩踩水氹：「啪啦啪啦真好玩！」', speechText: '滴答滴答下雨啦！蜜柑男孩撐起黃色小雨傘，踩踩水氹：啪啦啪啦真好玩！', interactFeedback: '「滴答滴答，我有小雨傘遮住！」' },
+    { id: 'w1', category: '☀️ 天氣', title: '太陽公公笑瞇瞇', theme: 'weather-sun', bgGradient: 'linear-gradient(180deg, #FFF3B0 0%, #FFE066 64%, #F4C95D 64%, #E5B23B 100%)', hintEmoji: '☀️', hintText: '點一點太陽公公！', text: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：「早安，太陽公公！」', speechText: '太陽公公出來了，天氣好溫暖！鬼鬼公仔伸個大懶腰：早安，太陽公公！', interactFeedback: '「好暖笠笠呀，出去玩囉！」' },
+    { id: 'w2', category: '☀️ 天氣', title: '白雲朵朵飄呀飄', theme: 'weather-cloud', bgGradient: 'linear-gradient(180deg, #CFEFFF 0%, #A6E1FF 64%, #9CE08F 64%, #73C865 100%)', hintEmoji: '☁️', hintText: '點一點白雲朵！', text: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：「白雲飄呀飄！」', speechText: '藍藍天空有白雲，像軟綿綿的棉花糖。鬼鬼公仔抬頭看：白雲飄呀飄！', interactFeedback: '「白雲好似棉花糖呀！」' },
+    { id: 'w3', category: '☀️ 天氣', title: '滴答滴答下雨啦', theme: 'weather-rain', bgGradient: 'linear-gradient(180deg, #CBD5E1 0%, #94A3B8 64%, #7DD3FC 64%, #38BDF8 100%)', hintEmoji: '☂️', hintText: '點一點撐小雨傘！', text: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：「啪啦啪啦真好玩！」', speechText: '滴答滴答下雨啦！鬼鬼公仔撐起黃色小雨傘，踩踩水氹：啪啦啪啦真好玩！', interactFeedback: '「滴答滴答，我有小雨傘遮住！」' },
     { id: 'w4', category: '☀️ 天氣', title: '七彩彩虹出來了', theme: 'weather-rainbow', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🌈', hintText: '點一點看彩虹！', text: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！', speechText: '雨停了，太陽出來了，天空掛起七彩大彩虹！紅橙黃綠藍靛紫，真美麗！', interactFeedback: '「嘩！七彩彩虹好靚呀！」' },
-    { id: 'w5', category: '☀️ 天氣', title: '呼呼風兒吹樹葉', theme: 'weather-wind', bgGradient: 'linear-gradient(180deg, #E2F8F0 0%, #BCEAD5 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍃', hintText: '點一點吹小風！', text: '呼——呼——風兒輕輕吹，樹葉沙沙響。蜜柑男孩戴好小帽子，唔怕風吹！', speechText: '呼，呼，風兒輕輕吹，樹葉沙沙響。蜜柑男孩戴好小帽子，唔怕風吹！', interactFeedback: '「呼——涼浸浸好舒服！」' },
-    { id: 'w6', category: '☀️ 天氣', title: '冷冷冬天戴頸巾', theme: 'weather-snow', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #F8FAFC 64%, #E2E8F0 100%)', hintEmoji: '🧣', hintText: '點一點圍頸巾！', text: '天氣冷冷「嘶嘶」聲，蜜柑男孩圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', speechText: '天氣冷冷嘶嘶聲，蜜柑男孩圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', interactFeedback: '「戴好頸巾，肚仔暖笠笠！」' },
-    { id: 'w7', category: '☀️ 天氣', title: '晚上月亮星星亮', theme: 'bedtime', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)', hintEmoji: '🌙', hintText: '點一點看星星！', text: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。蜜柑男孩說：「晚安！」', speechText: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。蜜柑男孩說：晚安！', interactFeedback: '「一閃一閃亮晶晶，晚安！」' },
+    { id: 'w5', category: '☀️ 天氣', title: '呼呼風兒吹樹葉', theme: 'weather-wind', bgGradient: 'linear-gradient(180deg, #E2F8F0 0%, #BCEAD5 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍃', hintText: '點一點吹小風！', text: '呼——呼——風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！', speechText: '呼，呼，風兒輕輕吹，樹葉沙沙響。鬼鬼公仔戴好小帽子，唔怕風吹！', interactFeedback: '「呼——涼浸浸好舒服！」' },
+    { id: 'w6', category: '☀️ 天氣', title: '冷冷冬天戴頸巾', theme: 'weather-snow', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #F8FAFC 64%, #E2E8F0 100%)', hintEmoji: '🧣', hintText: '點一點圍頸巾！', text: '天氣冷冷「嘶嘶」聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', speechText: '天氣冷冷嘶嘶聲，鬼鬼公仔圍上紅頸巾，雙手搓搓哈口氣，暖笠笠！', interactFeedback: '「戴好頸巾，肚仔暖笠笠！」' },
+    { id: 'w7', category: '☀️ 天氣', title: '晚上月亮星星亮', theme: 'bedtime', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #2D3E70 64%, #3B4F8A 64%, #283663 100%)', hintEmoji: '🌙', hintText: '點一點看星星！', text: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：「晚安！」', speechText: '天黑了，月亮公公彎彎笑，小星星一閃一閃亮晶晶。鬼鬼公仔說：晚安！', interactFeedback: '「一閃一閃亮晶晶，晚安！」' },
 
     // 二、交通主題（第 8 - 14 篇）
-    { id: 't1', category: '🚌 交通', title: '嘀嘀叭叭坐巴士', theme: 'traffic-bus', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #94A3B8 64%, #64748B 100%)', hintEmoji: '🚌', hintText: '點一點按喇叭！', text: '紅色大巴士「嘀嘀叭叭」開過來！蜜柑男孩排好隊上車，坐定定扶好扶手！', speechText: '紅色大巴士嘀嘀叭叭開過來！蜜柑男孩排好隊上車，坐定定扶好扶手！', interactFeedback: '「嘀嘀叭叭！大巴士出發囉！」' },
-    { id: 't2', category: '🚌 交通', title: '嘟嘟嘟小火車', theme: 'traffic-train', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🚂', hintText: '點一點開火車！', text: '小火車「況且況且，嘟——嘟——」穿山洞！蜜柑男孩揮揮手：「火車快飛！」', speechText: '小火車況且況且，嘟嘟穿山洞！蜜柑男孩揮揮手：火車快飛！', interactFeedback: '「嘟——嘟——況且況且！」' },
-    { id: 't3', category: '🚌 交通', title: '紅燈停綠燈行', theme: 'traffic-light', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚦', hintText: '點一點看交通燈！', text: '過馬路要小心！紅燈停一停，綠燈行一行，蜜柑男孩拖實爸爸媽媽過斑馬線！', speechText: '過馬路要小心！紅燈停一停，綠燈行一行，蜜柑男孩拖實爸爸媽媽過斑馬線！', interactFeedback: '「紅燈停，綠燈行，我最乖！」' },
-    { id: 't4', category: '🚌 交通', title: '咻——飛機飛高高', theme: 'traffic-plane', bgGradient: 'linear-gradient(180deg, #BAE6FD 0%, #7DD3FC 64%, #E0F2FE 64%, #BAE6FD 100%)', hintEmoji: '✈️', hintText: '點一點看飛機！', text: '「咻——」大飛機張開翅膀飛上雲端！蜜柑男孩拍拍手：「飛機飛得好高呀！」', speechText: '咻，大飛機張開翅膀飛上雲端！蜜柑男孩拍拍手：飛機飛得好高呀！', interactFeedback: '「咻——飛上藍藍天空！」' },
-    { id: 't5', category: '🚌 交通', title: '嗚——大輪船出海', theme: 'traffic-boat', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 60%, #38BDF8 60%, #0284C7 100%)', hintEmoji: '🚢', hintText: '點一點響船笛！', text: '大海藍藍浪花飄，大輪船「嗚——嗚——」慢慢開！蜜柑男孩坐船去玩真開心！', speechText: '大海藍藍浪花飄，大輪船嗚嗚慢慢開！蜜柑男孩坐船去玩真開心！', interactFeedback: '「嗚——大輪船搖呀搖！」' },
-    { id: 't6', category: '🚌 交通', title: '叮叮噹踏單車', theme: 'traffic-bike', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🚲', hintText: '點一點響車鈴！', text: '戴好頭盔騎小單車，「叮叮噹，叮叮噹！」蜜柑男孩雙腳踩踩轉圈圈！', speechText: '戴好頭盔騎小單車，叮叮噹，叮叮噹！蜜柑男孩雙腳踩踩轉圈圈！', interactFeedback: '「叮叮噹！戴好頭盔好安全！」' },
-    { id: 't7', category: '🚌 交通', title: '小汽車扣好安全帶', theme: 'traffic-car', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚗', hintText: '點一點扣安全帶！', text: '坐上私家車，「咔嚓」一聲扣好安全帶！蜜柑男孩望望窗外：「出發去玩囉！」', speechText: '坐上私家車，咔嚓一聲扣好安全帶！蜜柑男孩望望窗外：出發去玩囉！', interactFeedback: '「咔嚓！安全帶扣好啦！」' },
+    { id: 't1', category: '🚌 交通', title: '嘀嘀叭叭坐巴士', theme: 'traffic-bus', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #94A3B8 64%, #64748B 100%)', hintEmoji: '🚌', hintText: '點一點按喇叭！', text: '紅色大巴士「嘀嘀叭叭」開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！', speechText: '紅色大巴士嘀嘀叭叭開過來！鬼鬼公仔排好隊上車，坐定定扶好扶手！', interactFeedback: '「嘀嘀叭叭！大巴士出發囉！」' },
+    { id: 't2', category: '🚌 交通', title: '嘟嘟嘟小火車', theme: 'traffic-train', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🚂', hintText: '點一點開火車！', text: '小火車「況且況且，嘟——嘟——」穿山洞！鬼鬼公仔揮揮手：「火車快飛！」', speechText: '小火車況且況且，嘟嘟穿山洞！鬼鬼公仔揮揮手：火車快飛！', interactFeedback: '「嘟——嘟——況且況且！」' },
+    { id: 't3', category: '🚌 交通', title: '紅燈停綠燈行', theme: 'traffic-light', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚦', hintText: '點一點看交通燈！', text: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！', speechText: '過馬路要小心！紅燈停一停，綠燈行一行，鬼鬼公仔拖實爸爸媽媽過斑馬線！', interactFeedback: '「紅燈停，綠燈行，我最乖！」' },
+    { id: 't4', category: '🚌 交通', title: '咻——飛機飛高高', theme: 'traffic-plane', bgGradient: 'linear-gradient(180deg, #BAE6FD 0%, #7DD3FC 64%, #E0F2FE 64%, #BAE6FD 100%)', hintEmoji: '✈️', hintText: '點一點看飛機！', text: '「咻——」大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：「飛機飛得好高呀！」', speechText: '咻，大飛機張開翅膀飛上雲端！鬼鬼公仔拍拍手：飛機飛得好高呀！', interactFeedback: '「咻——飛上藍藍天空！」' },
+    { id: 't5', category: '🚌 交通', title: '嗚——大輪船出海', theme: 'traffic-boat', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 60%, #38BDF8 60%, #0284C7 100%)', hintEmoji: '🚢', hintText: '點一點響船笛！', text: '大海藍藍浪花飄，大輪船「嗚——嗚——」慢慢開！鬼鬼公仔坐船去玩真開心！', speechText: '大海藍藍浪花飄，大輪船嗚嗚慢慢開！鬼鬼公仔坐船去玩真開心！', interactFeedback: '「嗚——大輪船搖呀搖！」' },
+    { id: 't6', category: '🚌 交通', title: '叮叮噹踏單車', theme: 'traffic-bike', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🚲', hintText: '點一點響車鈴！', text: '戴好頭盔騎小單車，「叮叮噹，叮叮噹！」鬼鬼公仔雙腳踩踩轉圈圈！', speechText: '戴好頭盔騎小單車，叮叮噹，叮叮噹！鬼鬼公仔雙腳踩踩轉圈圈！', interactFeedback: '「叮叮噹！戴好頭盔好安全！」' },
+    { id: 't7', category: '🚌 交通', title: '小汽車扣好安全帶', theme: 'traffic-car', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #CBD5E1 64%, #94A3B8 100%)', hintEmoji: '🚗', hintText: '點一點扣安全帶！', text: '坐上私家車，「咔嚓」一聲扣好安全帶！鬼鬼公仔望望窗外：「出發去玩囉！」', speechText: '坐上私家車，咔嚓一聲扣好安全帶！鬼鬼公仔望望窗外：出發去玩囉！', interactFeedback: '「咔嚓！安全帶扣好啦！」' },
 
     // 三、上學主題（第 15 - 20 篇）
-    { id: 's1', category: '🎒 上學', title: '揹起小書包上學去', theme: 'school-bag', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🎒', hintText: '點一點揹書包！', text: '早上起床精神好，蜜柑男孩揹起黃色小書包，開開心心上幼兒園囉！', speechText: '早上起床精神好，蜜柑男孩揹起黃色小書包，開開心心上幼兒園囉！', interactFeedback: '「我返學啦，好開心呀！」' },
-    { id: 's2', category: '🎒 上學', title: '老師早安鞠個躬', theme: 'school-greet', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '來到課室門口，蜜柑男孩笑瞇瞇揮揮小手：「老師早安！同學早安！」', speechText: '來到課室門口，蜜柑男孩笑瞇瞇揮揮小手：老師早安！同學早安！', interactFeedback: '「老師早安！我有禮貌！」' },
-    { id: 's3', category: '🎒 上學', title: '大家一齊唱兒歌', theme: 'school-sing', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🎵', hintText: '點一點拍手唱歌！', text: '圍成圓圈唱兒歌，拍拍手、點點頭，蜜柑男孩大聲唱：「啦啦啦，真快樂！」', speechText: '圍成圓圈唱兒歌，拍拍手、點點頭，蜜柑男孩大聲唱：啦啦啦，真快樂！', interactFeedback: '「拍拍手，啦啦啦好好聽！」' },
-    { id: 's4', category: '🎒 上學', title: '七彩蠟筆畫圖畫', theme: 'school-draw', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FDBA74 100%)', hintEmoji: '🖍️', hintText: '點一點畫畫！', text: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！蜜柑男孩好專心畫圖畫！', speechText: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！蜜柑男孩好專心畫圖畫！', interactFeedback: '「畫個大太陽送畀媽媽！」' },
-    { id: 's5', category: '🎒 上學', title: '疊高高積木城堡', theme: 'school-blocks', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧱', hintText: '點一點疊積木！', text: '一塊、兩塊、三塊，積木疊高高！蜜柑男孩輕輕放：「哇，變成大城堡啦！」', speechText: '一塊、兩塊、三塊，積木疊高高！蜜柑男孩輕輕放：哇，變成大城堡啦！', interactFeedback: '「疊高高，唔會跌落嚟！」' },
-    { id: 's6', category: '🎒 上學', title: '放學玩具執整齊', theme: 'school-tidy', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🧸', hintText: '點一點執玩具！', text: '放學鐘聲響叮噹，蜜柑男孩把玩具放回籃子裡：「玩具返屋企，再見老師！」', speechText: '放學鐘聲響叮噹，蜜柑男孩把玩具放回籃子裡：玩具返屋企，再見老師！', interactFeedback: '「自己執玩具，再見老師！」' },
+    { id: 's1', category: '🎒 上學', title: '揹起小書包上學去', theme: 'school-bag', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🎒', hintText: '點一點揹書包！', text: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！', speechText: '早上起床精神好，鬼鬼公仔揹起黃色小書包，開開心心上幼兒園囉！', interactFeedback: '「我返學啦，好開心呀！」' },
+    { id: 's2', category: '🎒 上學', title: '老師早安鞠個躬', theme: 'school-greet', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：「老師早安！同學早安！」', speechText: '來到課室門口，鬼鬼公仔笑瞇瞇揮揮小手：老師早安！同學早安！', interactFeedback: '「老師早安！我有禮貌！」' },
+    { id: 's3', category: '🎒 上學', title: '大家一齊唱兒歌', theme: 'school-sing', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🎵', hintText: '點一點拍手唱歌！', text: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：「啦啦啦，真快樂！」', speechText: '圍成圓圈唱兒歌，拍拍手、點點頭，鬼鬼公仔大聲唱：啦啦啦，真快樂！', interactFeedback: '「拍拍手，啦啦啦好好聽！」' },
+    { id: 's4', category: '🎒 上學', title: '七彩蠟筆畫圖畫', theme: 'school-draw', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FDBA74 100%)', hintEmoji: '🖍️', hintText: '點一點畫畫！', text: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！', speechText: '拿起紅蠟筆、藍蠟筆，在白紙上畫個大太陽！鬼鬼公仔好專心畫圖畫！', interactFeedback: '「畫個大太陽送畀媽媽！」' },
+    { id: 's5', category: '🎒 上學', title: '疊高高積木城堡', theme: 'school-blocks', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧱', hintText: '點一點疊積木！', text: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：「哇，變成大城堡啦！」', speechText: '一塊、兩塊、三塊，積木疊高高！鬼鬼公仔輕輕放：哇，變成大城堡啦！', interactFeedback: '「疊高高，唔會跌落嚟！」' },
+    { id: 's6', category: '🎒 上學', title: '放學玩具執整齊', theme: 'school-tidy', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🧸', hintText: '點一點執玩具！', text: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：「玩具返屋企，再見老師！」', speechText: '放學鐘聲響叮噹，鬼鬼公仔把玩具放回籃子裡：玩具返屋企，再見老師！', interactFeedback: '「自己執玩具，再見老師！」' },
 
     // 四、買新衣服主題（第 21 - 26 篇）
-    { id: 'c1', category: '👕 買新衣服', title: '去商店揀新衫仔', theme: 'clothes-shop', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '👕', hintText: '點一點揀新衫！', text: '蜜柑男孩長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', speechText: '蜜柑男孩長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', interactFeedback: '「我長高咗，買新衫仔囉！」' },
-    { id: 'c2', category: '👕 買新衣服', title: '試穿星星小上衣', theme: 'clothes-shirt', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '⭐', hintText: '點一點照鏡子！', text: '穿起藍色星星新上衣，照照大鏡子轉個圈！蜜柑男孩拍拍胸口：「好帥氣呀！」', speechText: '穿起藍色星星新上衣，照照大鏡子轉個圈！蜜柑男孩拍拍胸口：好帥氣呀！', interactFeedback: '「轉個圈，星星新衫好靚！」' },
-    { id: 'c3', category: '👕 買新衣服', title: '自己穿好小褲子', theme: 'clothes-pants', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '👖', hintText: '點一點拉褲仔！', text: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！蜜柑男孩自己穿衣服真叻仔！', speechText: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！蜜柑男孩自己穿衣服真叻仔！', interactFeedback: '「一二拉起，我自己識着褲！」' },
-    { id: 'c4', category: '👕 買新衣服', title: '暖暖毛衣真柔軟', theme: 'clothes-sweater', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧶', hintText: '點一點摸摸毛衣！', text: '摸摸這件橙色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', speechText: '摸摸這件橙色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', interactFeedback: '「軟綿綿，好暖好舒服！」' },
-    { id: 'c5', category: '👕 買新衣服', title: '買對會響的新波鞋', theme: 'street-walk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #F8DFB4 64%, #E8C589 100%)', hintEmoji: '👟', hintText: '點一點踏踏腳！', text: '穿上新買的運動波鞋，踏一步「啾啾」響！蜜柑男孩跳一跳：「跑得好快呀！」', speechText: '穿上新買的運動波鞋，踏一步啾啾響！蜜柑男孩跳一跳：跑得好快呀！', interactFeedback: '「啾啾響，新鞋鞋好輕巧！」' },
-    { id: 'c6', category: '👕 買新衣服', title: '戴上小熊遮陽帽', theme: 'clothes-hat', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧢', hintText: '點一點戴帽子！', text: '挑一頂有小熊耳朵的新帽子戴在頭上，蜜柑男孩笑嘻嘻：「變身小熊啦！」', speechText: '挑一頂有小熊耳朵的新帽子戴在頭上，蜜柑男孩笑嘻嘻：變身小熊啦！', interactFeedback: '「小熊耳仔帽，可愛嗎？」' },
+    { id: 'c1', category: '👕 買新衣服', title: '去商店揀新衫仔', theme: 'clothes-shop', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '👕', hintText: '點一點揀新衫！', text: '鬼鬼公仔長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', speechText: '鬼鬼公仔長高了，去商店買新衣服！有紅色、藍色同黃色，件件都好靚！', interactFeedback: '「我長高咗，買新衫仔囉！」' },
+    { id: 'c2', category: '👕 買新衣服', title: '試穿星星小上衣', theme: 'clothes-shirt', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '⭐', hintText: '點一點照鏡子！', text: '穿起藍色星星新上衣，照照大鏡子轉個圈！鬼鬼公仔拍拍胸口：「好帥氣呀！」', speechText: '穿起藍色星星新上衣，照照大鏡子轉個圈！鬼鬼公仔拍拍胸口：好帥氣呀！', interactFeedback: '「轉個圈，星星新衫好靚！」' },
+    { id: 'c3', category: '👕 買新衣服', title: '自己穿好小褲子', theme: 'clothes-pants', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '👖', hintText: '點一點拉褲仔！', text: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！鬼鬼公仔自己穿衣服真叻仔！', speechText: '左腳伸一伸，右腳伸一伸，用力拉起新褲仔！鬼鬼公仔自己穿衣服真叻仔！', interactFeedback: '「一二拉起，我自己識着褲！」' },
+    { id: 'c4', category: '👕 買新衣服', title: '暖暖毛衣真柔軟', theme: 'clothes-sweater', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧶', hintText: '點一點摸摸毛衣！', text: '摸摸這件紫色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', speechText: '摸摸這件紫色新毛衣，軟綿綿、暖笠笠，像抱著小綿羊一樣舒服！', interactFeedback: '「軟綿綿，好暖好舒服！」' },
+    { id: 'c5', category: '👕 買新衣服', title: '買對會響的新波鞋', theme: 'street-walk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #F8DFB4 64%, #E8C589 100%)', hintEmoji: '👟', hintText: '點一點踏踏腳！', text: '穿上新買的運動波鞋，踏一步「啾啾」響！鬼鬼公仔跳一跳：「跑得好快呀！」', speechText: '穿上新買的運動波鞋，踏一步啾啾響！鬼鬼公仔跳一跳：跑得好快呀！', interactFeedback: '「啾啾響，新鞋鞋好輕巧！」' },
+    { id: 'c6', category: '👕 買新衣服', title: '戴上小熊遮陽帽', theme: 'clothes-hat', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🧢', hintText: '點一點戴帽子！', text: '挑一頂有小熊耳朵的新帽子戴在頭上，鬼鬼公仔笑嘻嘻：「變身小熊鬼鬼啦！」', speechText: '挑一頂有小熊耳朵的新帽子戴在頭上，鬼鬼公仔笑嘻嘻：變身小熊鬼鬼啦！', interactFeedback: '「小熊耳仔帽，可愛嗎？」' },
 
     // 五、吃不同食物主題（第 27 - 33 篇）
-    { id: 'f1', category: '🍎 吃不同食物', title: '香噴噴白飯與紅蘿蔔', theme: 'eat-full', bgGradient: 'linear-gradient(180deg, #FFEAD1 0%, #FFD7A3 62%, #F5B763 62%, #E89D3C 100%)', hintEmoji: '🍚', hintText: '點一點吃白飯！', text: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，蜜柑男孩食得津津有味！', speechText: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，蜜柑男孩食得津津有味！', interactFeedback: '「嚼呀嚼，紅蘿蔔好甜呀！」' },
+    { id: 'f1', category: '🍎 吃不同食物', title: '香噴噴白飯與紅蘿蔔', theme: 'eat-full', bgGradient: 'linear-gradient(180deg, #FFEAD1 0%, #FFD7A3 62%, #F5B763 62%, #E89D3C 100%)', hintEmoji: '🍚', hintText: '點一點吃白飯！', text: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，鬼鬼公仔食得津津有味！', speechText: '開餐啦！一口白飯，一口甜紅蘿蔔，嚼呀嚼，鬼鬼公仔食得津津有味！', interactFeedback: '「嚼呀嚼，紅蘿蔔好甜呀！」' },
     { id: 'f2', category: '🍎 吃不同食物', title: '咕嚕咕嚕喝牛奶', theme: 'food-milk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🥛', hintText: '點一點喝牛奶！', text: '雙手捧起牛奶杯，「咕嚕咕嚕」大口喝，嘴邊留下一圈白鬍子，真有趣！', speechText: '雙手捧起牛奶杯，咕嚕咕嚕大口喝，嘴邊留下一圈白鬍子，真有趣！', interactFeedback: '「咕嚕咕嚕，飲牛奶快高長大！」' },
     { id: 'f3', category: '🍎 吃不同食物', title: '脆卜卜紅蘋果', theme: 'street-shop', bgGradient: 'linear-gradient(180deg, #FFF0D6 0%, #FFE0AD 64%, #F3C47E 64%, #E2A856 100%)', hintEmoji: '🍎', hintText: '點一點咬蘋果！', text: '洗乾淨紅彤彤的大蘋果，「咔嚓」咬一口，又脆又甜好多汁！', speechText: '洗乾淨紅彤彤的大蘋果，咔嚓咬一口，又脆又甜好多汁！', interactFeedback: '「咔嚓！紅蘋果好爽脆！」' },
-    { id: 'f4', category: '🍎 吃不同食物', title: '剝開黃澄澄香蕉', theme: 'food-banana', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍌', hintText: '點一點剝香蕉！', text: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，蜜柑男孩好鍾意！', speechText: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，蜜柑男孩好鍾意！', interactFeedback: '「軟綿綿，香蕉好香甜！」' },
-    { id: 'f5', category: '🍎 吃不同食物', title: '綠油油西蘭花小樹', theme: 'food-broccoli', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🥦', hintText: '點一點吃菜菜！', text: '西蘭花像綠色小樹林！蜜柑男孩勇敢咬一口：「嘩，小樹菜菜好好食喎！」', speechText: '西蘭花像綠色小樹林！蜜柑男孩勇敢咬一口：嘩，小樹菜菜好好食喎！', interactFeedback: '「我食菜菜，身體最健康！」' },
+    { id: 'f4', category: '🍎 吃不同食物', title: '剝開黃澄澄香蕉', theme: 'food-banana', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍌', hintText: '點一點剝香蕉！', text: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，鬼鬼公仔好鍾意！', speechText: '黃香蕉像彎彎小船，輕輕剝開香蕉皮，咬一口軟糯香甜，鬼鬼公仔好鍾意！', interactFeedback: '「軟綿綿，香蕉好香甜！」' },
+    { id: 'f5', category: '🍎 吃不同食物', title: '綠油油西蘭花小樹', theme: 'food-broccoli', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🥦', hintText: '點一點吃菜菜！', text: '西蘭花像綠色小樹林！鬼鬼公仔勇敢咬一口：「嘩，小樹菜菜好好食喎！」', speechText: '西蘭花像綠色小樹林！鬼鬼公仔勇敢咬一口：嘩，小樹菜菜好好食喎！', interactFeedback: '「我食菜菜，身體最健康！」' },
     { id: 'f6', category: '🍎 吃不同食物', title: '吸溜吸溜吃麵條', theme: 'food-noodles', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🍜', hintText: '點一點吃麵麵！', text: '長長麵條在碗裡，「吸溜——」吃進肚仔裡，還有滑溜溜的雞蛋真美味！', speechText: '長長麵條在碗裡，吸溜吃進肚仔裡，還有滑溜溜的雞蛋真美味！', interactFeedback: '「吸溜——暖笠笠麵麵真好味！」' },
-    { id: 'f7', category: '🍎 吃不同食物', title: '喝水擦嘴真乾淨', theme: 'eat', bgGradient: 'linear-gradient(180deg, #FFE8C2 0%, #FFD596 62%, #F6B965 62%, #ECA142 100%)', hintEmoji: '💧', hintText: '點一點喝清水！', text: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，蜜柑男孩把碗裡飯粒吃光光！', speechText: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，蜜柑男孩把碗裡飯粒吃光光！', interactFeedback: '「飯粒食光光，嘴巴擦乾淨！」' },
+    { id: 'f7', category: '🍎 吃不同食物', title: '喝水擦嘴真乾淨', theme: 'eat', bgGradient: 'linear-gradient(180deg, #FFE8C2 0%, #FFD596 62%, #F6B965 62%, #ECA142 100%)', hintEmoji: '💧', hintText: '點一點喝清水！', text: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，鬼鬼公仔把碗裡飯粒吃光光！', speechText: '吃完飯喝口暖開水，拿小毛巾擦擦嘴巴，鬼鬼公仔把碗裡飯粒吃光光！', interactFeedback: '「飯粒食光光，嘴巴擦乾淨！」' },
 
     // 六、分享食物主題（第 34 - 39 篇）
     { id: 'sh1', category: '🍪 分享食物', title: '曲奇餅乾一人一半', theme: 'share-cookie', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #F59E0B 100%)', hintEmoji: '🍪', hintText: '點一點分曲奇！', text: '香脆曲奇餅「咔嚓」掰成兩半，一塊給好朋友，一塊自己吃，分享真開心！', speechText: '香脆曲奇餅咔嚓掰成兩半，一塊給好朋友，一塊自己吃，分享真開心！', interactFeedback: '「一人一半，曲奇特別甜！」' },
-    { id: 'sh2', category: '🍪 分享食物', title: '請小兔吃紅草莓', theme: 'share-berry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🍓', hintText: '點一點送草莓！', text: '籃子裡有好多紅草莓，蜜柑男孩遞一顆給小兔子：「請你吃甜甜草莓！」', speechText: '籃子裡有好多紅草莓，蜜柑男孩遞一顆給小兔子：請你吃甜甜草莓！', interactFeedback: '「小兔話多謝你呀！」' },
+    { id: 'sh2', category: '🍪 分享食物', title: '請小兔吃紅草莓', theme: 'share-berry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🍓', hintText: '點一點送草莓！', text: '籃子裡有好多紅草莓，鬼鬼公仔遞一顆給小兔子：「請你吃甜甜草莓！」', speechText: '籃子裡有好多紅草莓，鬼鬼公仔遞一顆給小兔子：請你吃甜甜草莓！', interactFeedback: '「小兔話多謝你呀！」' },
     { id: 'sh3', category: '🍪 分享食物', title: '切開大西瓜大家吃', theme: 'share-melon', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FECACA 64%, #FCA5A5 100%)', hintEmoji: '🍉', hintText: '點一點分西瓜！', text: '圓圓大西瓜切成一塊塊，你一塊、我一塊，大家圍在一起吃西瓜笑哈哈！', speechText: '圓圓大西瓜切成一塊塊，你一塊、我一塊，大家圍在一起吃西瓜笑哈哈！', interactFeedback: '「大西瓜好涼快，大家一齊食！」' },
-    { id: 'sh4', category: '🍪 分享食物', title: '排隊拿小蛋糕', theme: 'share-cake', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FBCFE8 64%, #F9A8D4 100%)', hintEmoji: '🧁', hintText: '點一點分蛋糕！', text: '茶點時間到了！蜜柑男孩不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', speechText: '茶點時間到了！蜜柑男孩不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', interactFeedback: '「禮讓分享，大家都開心！」' },
-    { id: 'sh5', category: '🍪 分享食物', title: '餵爸爸吃一粒提子', theme: 'share-grape', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🍇', hintText: '點一點餵爸爸！', text: '紫葡萄圓溜溜，蜜柑男孩拿一顆放進爸爸嘴裡：「爸爸辛苦了，請吃葡萄！」', speechText: '紫葡萄圓溜溜，蜜柑男孩拿一顆放進爸爸嘴裡：爸爸辛苦了，請吃葡萄！', interactFeedback: '「爸爸笑到見牙唔見眼！」' },
-    { id: 'sh6', category: '🍪 分享食物', title: '草地野餐齊齊享', theme: 'share-picnic', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🧺', hintText: '點一點開野餐！', text: '鋪開格子野餐墊，擺出三文治同果汁，蜜柑男孩跟朋友仔一起分享真快樂！', speechText: '鋪開格子野餐墊，擺出三文治同果汁，蜜柑男孩跟朋友仔一起分享真快樂！', interactFeedback: '「好野一齊分享最開心！」' },
+    { id: 'sh4', category: '🍪 分享食物', title: '排隊拿小蛋糕', theme: 'share-cake', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FBCFE8 64%, #F9A8D4 100%)', hintEmoji: '🧁', hintText: '點一點分蛋糕！', text: '茶點時間到了！鬼鬼公仔不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', speechText: '茶點時間到了！鬼鬼公仔不爭不搶排好隊，把大顆的杯子蛋糕讓給小妹妹！', interactFeedback: '「禮讓分享，大家都開心！」' },
+    { id: 'sh5', category: '🍪 分享食物', title: '餵爸爸吃一粒提子', theme: 'share-grape', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🍇', hintText: '點一點餵爸爸！', text: '紫葡萄圓溜溜，鬼鬼公仔拿一顆放進爸爸嘴裡：「爸爸辛苦了，請吃葡萄！」', speechText: '紫葡萄圓溜溜，鬼鬼公仔拿一顆放進爸爸嘴裡：爸爸辛苦了，請吃葡萄！', interactFeedback: '「爸爸笑到見牙唔見眼！」' },
+    { id: 'sh6', category: '🍪 分享食物', title: '草地野餐齊齊享', theme: 'share-picnic', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #86EFAC 64%, #4ADE80 100%)', hintEmoji: '🧺', hintText: '點一點開野餐！', text: '鋪開格子野餐墊，擺出三文治同果汁，鬼鬼公仔跟朋友仔一起分享真快樂！', speechText: '鋪開格子野餐墊，擺出三文治同果汁，鬼鬼公仔跟朋友仔一起分享真快樂！', interactFeedback: '「好野一齊分享最開心！」' },
 
     // 七、認識新朋友主題（第 40 - 44 篇）
-    { id: 'fr1', category: '🤝 認識新朋友', title: '你好！我是蜜柑男孩', theme: 'friend-hello', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '公園裡遇到新朋友，蜜柑男孩走上前笑著說：「你好！我叫蜜柑男孩，一齊玩呀！」', speechText: '公園裡遇到新朋友，蜜柑男孩走上前笑著說：你好！我叫蜜柑男孩，一齊玩呀！', interactFeedback: '「你好呀！好高興認識你！」' },
-    { id: 'fr2', category: '🤝 認識新朋友', title: '輪流玩滑梯', theme: 'friend-slide', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🛝', hintText: '點一點滑下來！', text: '滑梯好好玩！你滑一次，我滑一次，蜜柑男孩和新朋友排隊輪流「咻——」滑下來！', speechText: '滑梯好好玩！你滑一次，我滑一次，蜜柑男孩和新朋友排隊輪流咻滑下來！', interactFeedback: '「咻——排隊輪流玩真開心！」' },
-    { id: 'fr3', category: '🤝 認識新朋友', title: '你推我接玩皮球', theme: 'friend-ball', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '⚽', hintText: '點一點滾皮球！', text: '彩色大皮球滾過來，蜜柑男孩接住再輕輕推回去，和新朋友笑得咯咯響！', speechText: '彩色大皮球滾過來，蜜柑男孩接住再輕輕推回去，和新朋友笑得咯咯響！', interactFeedback: '「接住啦！再推畀你！」' },
-    { id: 'fr4', category: '🤝 認識新朋友', title: '朋友跌倒扶一扶', theme: 'friend-help', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '💛', hintText: '點一點扶起朋友！', text: '新朋友不小心跌倒了，蜜柑男孩趕快伸出小手扶起他：「唔痛唔痛，吹吹氣！」', speechText: '新朋友不小心跌倒了，蜜柑男孩趕快伸出小手扶起他：唔痛唔痛，吹吹氣！', interactFeedback: '「呼呼吹吹氣，好朋友互相關心！」' },
+    { id: 'fr1', category: '🤝 認識新朋友', title: '你好！我是鬼鬼公仔', theme: 'friend-hello', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '👋', hintText: '點一點打招呼！', text: '公園裡遇到新朋友，鬼鬼公仔走上前笑著說：「你好！我叫鬼鬼公仔，一齊玩呀！」', speechText: '公園裡遇到新朋友，鬼鬼公仔走上前笑著說：你好！我叫鬼鬼公仔，一齊玩呀！', interactFeedback: '「你好呀！好高興認識你！」' },
+    { id: 'fr2', category: '🤝 認識新朋友', title: '輪流玩滑梯', theme: 'friend-slide', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🛝', hintText: '點一點滑下來！', text: '滑梯好好玩！你滑一次，我滑一次，鬼鬼公仔和新朋友排隊輪流「咻——」滑下來！', speechText: '滑梯好好玩！你滑一次，我滑一次，鬼鬼公仔和新朋友排隊輪流咻滑下來！', interactFeedback: '「咻——排隊輪流玩真開心！」' },
+    { id: 'fr3', category: '🤝 認識新朋友', title: '你推我接玩皮球', theme: 'friend-ball', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '⚽', hintText: '點一點滾皮球！', text: '彩色大皮球滾過來，鬼鬼公仔接住再輕輕推回去，和新朋友笑得咯咯響！', speechText: '彩色大皮球滾過來，鬼鬼公仔接住再輕輕推回去，和新朋友笑得咯咯響！', interactFeedback: '「接住啦！再推畀你！」' },
+    { id: 'fr4', category: '🤝 認識新朋友', title: '朋友跌倒扶一扶', theme: 'friend-help', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '💛', hintText: '點一點扶起朋友！', text: '新朋友不小心跌倒了，鬼鬼公仔趕快伸出小手扶起他：「唔痛唔痛，吹吹氣！」', speechText: '新朋友不小心跌倒了，鬼鬼公仔趕快伸出小手扶起他：唔痛唔痛，吹吹氣！', interactFeedback: '「呼呼吹吹氣，好朋友互相關心！」' },
     { id: 'fr5', category: '🤝 認識新朋友', title: '手牽手轉圈跳舞', theme: 'friend-dance', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #BBF7D0 64%, #86EFAC 100%)', hintEmoji: '🎶', hintText: '點一點轉圈圈！', text: '好朋友手牽手，左搖搖、右擺擺，轉個圈圈拍拍手，我們都是好朋友！', speechText: '好朋友手牽手，左搖搖、右擺擺，轉個圈圈拍拍手，我們都是好朋友！', interactFeedback: '「手牽手，我們是好朋友！」' },
 
     // 八、親親家人主題（第 45 - 50 篇）
-    { id: 'fm1', category: '❤️ 親親家人', title: '親親媽媽錫一啖', theme: 'family-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '😘', hintText: '點一點親親媽媽！', text: '媽媽每天照顧我好溫柔！蜜柑男孩撲進媽媽懷裡，「啾」一聲親親媽媽臉頰：「我愛媽媽！」', speechText: '媽媽每天照顧我好溫柔！蜜柑男孩撲進媽媽懷裡，啾一聲親親媽媽臉頰：我愛媽媽！', interactFeedback: '「啾！媽媽我好愛你！」' },
-    { id: 'fm2', category: '❤️ 親親家人', title: '抱抱爸爸舉高高', theme: 'family-dad', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #60A5FA 100%)', hintEmoji: '🤗', hintText: '點一點抱抱爸爸！', text: '爸爸放工回來了！蜜柑男孩張開雙手抱緊爸爸，「啾」一聲親親爸爸：「爸爸抱抱！」', speechText: '爸爸放工回來了！蜜柑男孩張開雙手抱緊爸爸，啾一聲親親爸爸：爸爸抱抱！', interactFeedback: '「啾！爸爸大抱抱好溫暖！」' },
+    { id: 'fm1', category: '❤️ 親親家人', title: '親親媽媽錫一啖', theme: 'family-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '😘', hintText: '點一點親親媽媽！', text: '媽媽每天照顧我好溫柔！鬼鬼公仔撲進媽媽懷裡，「啾」一聲親親媽媽臉頰：「我愛媽媽！」', speechText: '媽媽每天照顧我好溫柔！鬼鬼公仔撲進媽媽懷裡，啾一聲親親媽媽臉頰：我愛媽媽！', interactFeedback: '「啾！媽媽我好愛你！」' },
+    { id: 'fm2', category: '❤️ 親親家人', title: '抱抱爸爸舉高高', theme: 'family-dad', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #60A5FA 100%)', hintEmoji: '🤗', hintText: '點一點抱抱爸爸！', text: '爸爸放工回來了！鬼鬼公仔張開雙手抱緊爸爸，「啾」一聲親親爸爸：「爸爸抱抱！」', speechText: '爸爸放工回來了！鬼鬼公仔張開雙手抱緊爸爸，啾一聲親親爸爸：爸爸抱抱！', interactFeedback: '「啾！爸爸大抱抱好溫暖！」' },
     { id: 'fm3', category: '❤️ 親親家人', title: '替爺爺嫲嫲捶捶背', theme: 'family-grand', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🥰', hintText: '點一點捶捶背！', text: '小拳頭「咚咚咚」幫爺爺嫲嫲輕輕捶背，再親親爺爺嫲嫲，逗得他們笑開懷！', speechText: '小拳頭咚咚咚幫爺爺嫲嫲輕輕捶背，再親親爺爺嫲嫲，逗得他們笑開懷！', interactFeedback: '「咚咚咚，爺爺嫲嫲最錫我！」' },
-    { id: 'fm4', category: '❤️ 親親家人', title: '洗澡香噴噴換睡衣', theme: 'bath', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 60%, #7BD7FF 60%, #52C4F7 100%)', hintEmoji: '🫧', hintText: '點一點篤泡泡！', text: '玩了一整天，爸爸媽媽幫蜜柑男孩洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', speechText: '玩了一整天，爸爸媽媽幫蜜柑男孩洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', interactFeedback: '「洗白白香噴噴，好舒服呀！」' },
-    { id: 'fm5', category: '❤️ 親親家人', title: '一家人說晚安故事', theme: 'pajamas', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '📖', hintText: '點一點聽故事！', text: '睡前爸爸媽媽陪在床邊說故事，蜜柑男孩親親爸爸、親親媽媽：「大家晚安！」', speechText: '睡前爸爸媽媽陪在床邊說故事，蜜柑男孩親親爸爸、親親媽媽：大家晚安！', interactFeedback: '「親親爸爸媽媽，晚安！」' },
-    { id: 'fm6', category: '❤️ 親親家人', title: '晚安瞓覺甜甜夢', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '💤', hintText: '點一點聽搖籃曲！', text: '呼……呼……蜜柑男孩蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', speechText: '呼，呼，蜜柑男孩蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', interactFeedback: '「呼……晚安，做個甜甜嘅好夢！」' },
+    { id: 'fm4', category: '❤️ 親親家人', title: '洗澡香噴噴換睡衣', theme: 'bath', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 60%, #7BD7FF 60%, #52C4F7 100%)', hintEmoji: '🫧', hintText: '點一點篤泡泡！', text: '玩了一整天，爸爸媽媽幫鬼鬼公仔洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', speechText: '玩了一整天，爸爸媽媽幫鬼鬼公仔洗泡泡浴，擦乾小身體換上軟綿綿睡衣！', interactFeedback: '「洗白白香噴噴，好舒服呀！」' },
+    { id: 'fm5', category: '❤️ 親親家人', title: '一家人說晚安故事', theme: 'pajamas', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #F472B6 100%)', hintEmoji: '📖', hintText: '點一點聽故事！', text: '睡前爸爸媽媽陪在床邊說故事，鬼鬼公仔親親爸爸、親親媽媽：「大家晚安！」', speechText: '睡前爸爸媽媽陪在床邊說故事，鬼鬼公仔親親爸爸、親親媽媽：大家晚安！', interactFeedback: '「親親爸爸媽媽，晚安！」' },
+    { id: 'fm6', category: '❤️ 親親家人', title: '晚安瞓覺甜甜夢', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '💤', hintText: '點一點聽搖籃曲！', text: '呼……呼……鬼鬼公仔蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', speechText: '呼，呼，鬼鬼公仔蓋好小被被，帶著家人的愛閉上眼睛，進入甜甜夢鄉。晚安！', interactFeedback: '「呼……晚安，做個甜甜嘅好夢！」' },
 
     // 九、吃零食主題（第 51 - 58 篇）
-    { id: 'sn1', category: '🍿 吃零食', title: '茶點時間吃小餅乾', theme: 'snack-biscuit', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🍘', hintText: '點一點咬餅乾！', text: '下午茶時間到啦！蜜柑男孩洗淨小手拿塊動物小餅乾，「咔嚓咔嚓」真香脆！', speechText: '下午茶時間到啦！蜜柑男孩洗淨小手拿塊動物小餅乾，咔嚓咔嚓真香脆！', interactFeedback: '「咔嚓咔嚓，小熊餅乾好好食！」' },
-    { id: 'sn2', category: '🍿 吃零食', title: '甜甜乳酪舔一舔', theme: 'snack-yogurt', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🥄', hintText: '點一點舀乳酪！', text: '拿著小匙羹「舀一舀」，酸酸甜甜白乳酪，蜜柑男孩吃得嘴角沾滿小白點！', speechText: '拿著小匙羹舀一舀，酸酸甜甜白乳酪，蜜柑男孩吃得嘴角沾滿小白點！', interactFeedback: '「酸酸甜甜，乳酪好滑溜呀！」' },
-    { id: 'sn3', category: '🍿 吃零食', title: '香脆米餅卜卜響', theme: 'snack-cracker', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍘', hintText: '點一點咬米餅！', text: '圓圓米餅拿在手，「卜卜脆」咬一口，入口即化好味道，蜜柑男孩笑嘻嘻！', speechText: '圓圓米餅拿在手，卜卜脆咬一口，入口即化好味道，蜜柑男孩笑嘻嘻！', interactFeedback: '「卜卜脆！米餅香噴噴！」' },
+    { id: 'sn1', category: '🍿 吃零食', title: '茶點時間吃小餅乾', theme: 'snack-biscuit', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '🍘', hintText: '點一點咬餅乾！', text: '下午茶時間到啦！鬼鬼公仔洗淨小手拿塊動物小餅乾，「咔嚓咔嚓」真香脆！', speechText: '下午茶時間到啦！鬼鬼公仔洗淨小手拿塊動物小餅乾，咔嚓咔嚓真香脆！', interactFeedback: '「咔嚓咔嚓，小鬼餅乾好好食！」' },
+    { id: 'sn2', category: '🍿 吃零食', title: '甜甜乳酪舔一舔', theme: 'snack-yogurt', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🥄', hintText: '點一點舀乳酪！', text: '拿著小匙羹「舀一舀」，酸酸甜甜白乳酪，鬼鬼公仔吃得嘴角沾滿小白點！', speechText: '拿著小匙羹舀一舀，酸酸甜甜白乳酪，鬼鬼公仔吃得嘴角沾滿小白點！', interactFeedback: '「酸酸甜甜，乳酪好滑溜呀！」' },
+    { id: 'sn3', category: '🍿 吃零食', title: '香脆米餅卜卜響', theme: 'snack-cracker', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍘', hintText: '點一點咬米餅！', text: '圓圓米餅拿在手，「卜卜脆」咬一口，入口即化好味道，鬼鬼公仔笑嘻嘻！', speechText: '圓圓米餅拿在手，卜卜脆咬一口，入口即化好味道，鬼鬼公仔笑嘻嘻！', interactFeedback: '「卜卜脆！米餅香噴噴！」' },
     { id: 'sn4', category: '🍿 吃零食', title: '冰涼涼果凍布丁', theme: 'snack-pudding', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FBCFE8 64%, #F472B6 100%)', hintEmoji: '🍮', hintText: '點一點搖布丁！', text: '黃澄澄的雞蛋布丁「ㄉㄨㄞ ㄉㄨㄞ」搖呀搖，挖一小口放進嘴，滑溜溜真開心！', speechText: '黃澄澄的雞蛋布丁搖呀搖，挖一小口放進嘴，滑溜溜真開心！', interactFeedback: '「搖呀搖，布丁好滑溜！」' },
     { id: 'sn5', category: '🍿 吃零食', title: '小葡萄乾一粒粒', theme: 'snack-raisin', bgGradient: 'linear-gradient(180deg, #F3E8FF 0%, #E9D5FF 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🍇', hintText: '點一點捏葡萄乾！', text: '用小手指一粒一粒捏起葡萄乾放進小嘴巴，甜滋滋像小糖果，練習小手好靈活！', speechText: '用小手指一粒一粒捏起葡萄乾放進小嘴巴，甜滋滋像小糖果，練習小手好靈活！', interactFeedback: '「一粒兩粒，甜滋滋好好食！」' },
-    { id: 'sn6', category: '🍿 吃零食', title: '暖暖烤紅薯真香甜', theme: 'snack-potato', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🍠', hintText: '點一點吹吹氣！', text: '剛烤好的紅薯熱騰騰，蜜柑男孩「呼呼」吹涼再咬一口，軟糯香甜暖肚仔！', speechText: '剛烤好的紅薯熱騰騰，蜜柑男孩呼呼吹涼再咬一口，軟糯香甜暖肚仔！', interactFeedback: '「呼呼吹涼先食，好甜呀！」' },
-    { id: 'sn7', category: '🍿 吃零食', title: '咬咬玉米粒甜津津', theme: 'snack-corn', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '🌽', hintText: '點一點啃玉米！', text: '金黃色玉米棒一排排，蜜柑男孩「哢滋哢滋」啃一圈，滿口玉米香真滿足！', speechText: '金黃色玉米棒一排排，蜜柑男孩哢滋哢滋啃一圈，滿口玉米香真滿足！', interactFeedback: '「金黃玉米粒，甜津津好好味！」' },
+    { id: 'sn6', category: '🍿 吃零食', title: '暖暖烤紅薯真香甜', theme: 'snack-potato', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🍠', hintText: '點一點吹吹氣！', text: '剛烤好的紅薯熱騰騰，鬼鬼公仔「呼呼」吹涼再咬一口，軟糯香甜暖肚仔！', speechText: '剛烤好的紅薯熱騰騰，鬼鬼公仔呼呼吹涼再咬一口，軟糯香甜暖肚仔！', interactFeedback: '「呼呼吹涼先食，好甜呀！」' },
+    { id: 'sn7', category: '🍿 吃零食', title: '咬咬玉米粒甜津津', theme: 'snack-corn', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '🌽', hintText: '點一點啃玉米！', text: '金黃色玉米棒一排排，鬼鬼公仔「哢滋哢滋」啃一圈，滿口玉米香真滿足！', speechText: '金黃色玉米棒一排排，鬼鬼公仔哢滋哢滋啃一圈，滿口玉米香真滿足！', interactFeedback: '「金黃玉米粒，甜津津好好味！」' },
     { id: 'sn8', category: '🍿 吃零食', title: '零食吃適量刷刷牙', theme: 'snack-brush', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🪥', hintText: '點一點漱漱口！', text: '零食好吃唔貪多，吃完喝口水「咕嚕咕嚕」漱漱口，保護白白小牙齒！', speechText: '零食好吃唔貪多，吃完喝口水咕嚕咕嚕漱漱口，保護白白小牙齒！', interactFeedback: '「咕嚕咕嚕漱口，牙齒白雪雪！」' },
 
     // 十、玩玩具主題（第 59 - 66 篇）
-    { id: 'ty1', category: '🧸 玩玩具', title: '小汽車嘟嘟跑得快', theme: 'toy-car', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🏎️', hintText: '點一點推車仔！', text: '推一推紅色小賽車，「咻——」沿著地板向前衝！蜜柑男孩爬著追：「車車快跑！」', speechText: '推一推紅色小賽車，咻沿著地板向前衝！蜜柑男孩爬著追：車車快跑！', interactFeedback: '「咻——小汽車衝呀！」' },
-    { id: 'ty2', category: '🧸 玩玩具', title: '拍拍小鼓咚咚咚', theme: 'toy-drum', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🥁', hintText: '點一點敲小鼓！', text: '小手拍拍玩具鼓，「咚咚咚、咚咚咚」，蜜柑男孩跟著節奏搖搖頭真開心！', speechText: '小手拍拍玩具鼓，咚咚咚、咚咚咚，蜜柑男孩跟著節奏搖搖頭真開心！', interactFeedback: '「咚咚咚！我是小小鼓手！」' },
-    { id: 'ty3', category: '🧸 玩玩具', title: '形狀積木入洞洞', theme: 'toy-shape', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🔷', hintText: '點一點配形狀！', text: '圓形、三角形、正方形，找對洞洞「咚」一聲放進去！蜜柑男孩拍拍手：「放啱啦！」', speechText: '圓形、三角形、正方形，找對洞洞咚一聲放進去！蜜柑男孩拍拍手：放啱啦！', interactFeedback: '「圓形三角形，全部放啱晒！」' },
-    { id: 'ty4', category: '🧸 玩玩具', title: '抱抱毛絨小兔子', theme: 'toy-bunny', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '🐰', hintText: '點一點抱兔仔！', text: '長耳朵小兔子軟綿綿，蜜柑男孩輕輕摸摸牠的頭：「兔仔乖乖，我抱抱你！」', speechText: '長耳朵小兔子軟綿綿，蜜柑男孩輕輕摸摸牠的頭：兔仔乖乖，我抱抱你！', interactFeedback: '「兔仔軟綿綿，錫錫你！」' },
-    { id: 'ty5', category: '🧸 玩玩具', title: '搖搖木馬前後晃', theme: 'toy-horse', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🐴', hintText: '點一點搖木馬！', text: '坐上小木馬捉緊扶手，前搖搖、後晃晃，「駕——駕——」蜜柑男孩笑哈哈！', speechText: '坐上小木馬捉緊扶手，前搖搖、後晃晃，駕駕蜜柑男孩笑哈哈！', interactFeedback: '「前搖搖後晃晃，真好玩！」' },
+    { id: 'ty1', category: '🧸 玩玩具', title: '小汽車嘟嘟跑得快', theme: 'toy-car', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🏎️', hintText: '點一點推車仔！', text: '推一推紅色小賽車，「咻——」沿著地板向前衝！鬼鬼公仔飄著追：「車車快跑！」', speechText: '推一推紅色小賽車，咻沿著地板向前衝！鬼鬼公仔飄著追：車車快跑！', interactFeedback: '「咻——小汽車衝呀！」' },
+    { id: 'ty2', category: '🧸 玩玩具', title: '拍拍小鼓咚咚咚', theme: 'toy-drum', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🥁', hintText: '點一點敲小鼓！', text: '小手拍拍玩具鼓，「咚咚咚、咚咚咚」，鬼鬼公仔跟著節奏搖搖頭真開心！', speechText: '小手拍拍玩具鼓，咚咚咚、咚咚咚，鬼鬼公仔跟著節奏搖搖頭真開心！', interactFeedback: '「咚咚咚！我是小小鼓手！」' },
+    { id: 'ty3', category: '🧸 玩玩具', title: '形狀積木入洞洞', theme: 'toy-shape', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🔷', hintText: '點一點配形狀！', text: '圓形、三角形、正方形，找對洞洞「咚」一聲放進去！鬼鬼公仔拍拍手：「放啱啦！」', speechText: '圓形、三角形、正方形，找對洞洞咚一聲放進去！鬼鬼公仔拍拍手：放啱啦！', interactFeedback: '「圓形三角形，全部放啱晒！」' },
+    { id: 'ty4', category: '🧸 玩玩具', title: '抱抱毛絨小兔子', theme: 'toy-bunny', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FDE68A 64%, #FCD34D 100%)', hintEmoji: '🐰', hintText: '點一點抱兔仔！', text: '長耳朵小兔子軟綿綿，鬼鬼公仔輕輕摸摸牠的頭：「兔仔乖乖，我抱抱你！」', speechText: '長耳朵小兔子軟綿綿，鬼鬼公仔輕輕摸摸牠的頭：兔仔乖乖，我抱抱你！', interactFeedback: '「兔仔軟綿綿，錫錫你！」' },
+    { id: 'ty5', category: '🧸 玩玩具', title: '搖搖木馬前後晃', theme: 'toy-horse', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '🐴', hintText: '點一點搖木馬！', text: '坐上小木馬捉緊扶手，前搖搖、後晃晃，「駕——駕——」鬼鬼公仔笑哈哈！', speechText: '坐上小木馬捉緊扶手，前搖搖、後晃晃，駕駕鬼鬼公仔笑哈哈！', interactFeedback: '「前搖搖後晃晃，真好玩！」' },
     { id: 'ty6', category: '🧸 玩玩具', title: '套圈圈一二三四五', theme: 'toy-rings', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '⭕', hintText: '點一點套圈圈！', text: '大圈圈放下面，小圈圈放上面，一、二、三、四、五，疊成一座彩虹塔！', speechText: '大圈圈放下面，小圈圈放上面，一、二、三、四、五，疊成一座彩虹塔！', interactFeedback: '「一二三四五，疊成彩虹塔！」' },
-    { id: 'ty7', category: '🧸 玩玩具', title: '吹泡泡飛滿天', theme: 'toy-bubbles', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🫧', hintText: '點一點吹泡泡！', text: '「呼——」輕輕一吹，好多七彩泡泡飛上天！蜜柑男孩跳起來：「波！篤穿大泡泡！」', speechText: '呼，輕輕一吹，好多七彩泡泡飛上天！蜜柑男孩跳起來：波！篤穿大泡泡！', interactFeedback: '「波！篤穿七彩泡泡啦！」' },
-    { id: 'ty8', category: '🧸 玩玩具', title: '玩完玩具自己執', theme: 'toy-box', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDBA74 64%, #F59E0B 100%)', hintEmoji: '📦', hintText: '點一點收玩具！', text: '玩完玩具要回家，小汽車放左邊，積木放右邊，蜜柑男孩自己收拾好整齊！', speechText: '玩完玩具要回家，小汽車放左邊，積木放右邊，蜜柑男孩自己收拾好整齊！', interactFeedback: '「玩具返屋企，我最識執整齊！」' },
+    { id: 'ty7', category: '🧸 玩玩具', title: '吹泡泡飛滿天', theme: 'toy-bubbles', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🫧', hintText: '點一點吹泡泡！', text: '「呼——」輕輕一吹，好多七彩泡泡飛上天！鬼鬼公仔飄起來：「波！篤穿大泡泡！」', speechText: '呼，輕輕一吹，好多七彩泡泡飛上天！鬼鬼公仔飄起來：波！篤穿大泡泡！', interactFeedback: '「波！篤穿七彩泡泡啦！」' },
+    { id: 'ty8', category: '🧸 玩玩具', title: '玩完玩具自己執', theme: 'toy-box', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDBA74 64%, #F59E0B 100%)', hintEmoji: '📦', hintText: '點一點收玩具！', text: '玩完玩具要回家，小汽車放左邊，積木放右邊，鬼鬼公仔自己收拾好整齊！', speechText: '玩完玩具要回家，小汽車放左邊，積木放右邊，鬼鬼公仔自己收拾好整齊！', interactFeedback: '「玩具返屋企，我最識執整齊！」' },
 
     // 十一、煮飯主題（第 67 - 73 篇）
-    { id: 'ck1', category: '🍳 煮飯', title: '戴上小圍裙做大廚', theme: 'cook-apron', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '👨‍🍳', hintText: '點一點戴廚師帽！', text: '繫好小圍裙，戴起白色廚師帽，蜜柑男孩雙手叉腰：「今日我做小小廚師！」', speechText: '繫好小圍裙，戴起白色廚師帽，蜜柑男孩雙手叉腰：今日我做小小廚師！', interactFeedback: '「小小廚師準備好開工啦！」' },
+    { id: 'ck1', category: '🍳 煮飯', title: '戴上小圍裙做大廚', theme: 'cook-apron', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '👨‍🍳', hintText: '點一點戴廚師帽！', text: '繫好小圍裙，戴起白色廚師帽，鬼鬼公仔雙手叉腰：「今日我做小小廚師！」', speechText: '繫好小圍裙，戴起白色廚師帽，鬼鬼公仔雙手叉腰：今日我做小小廚師！', interactFeedback: '「小小廚師準備好開工啦！」' },
     { id: 'ck2', category: '🍳 煮飯', title: '嘩啦嘩啦洗菜菜', theme: 'cook-wash', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '🥬', hintText: '點一點洗青菜！', text: '打開水龍頭「嘩啦啦」，把綠油油的青菜洗得乾乾淨淨，準備下鍋煮飯囉！', speechText: '打開水龍頭嘩啦啦，把綠油油的青菜洗得乾乾淨淨，準備下鍋煮飯囉！', interactFeedback: '「嘩啦啦，菜菜洗得白白淨！」' },
     { id: 'ck3', category: '🍳 煮飯', title: '敲敲雞蛋打入碗', theme: 'cook-egg', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🥚', hintText: '點一點打雞蛋！', text: '「叩叩」輕輕敲開雞蛋殼，「咕嚕」滑出黃澄澄的蛋黃，拿起筷子攪一攪！', speechText: '叩叩輕輕敲開雞蛋殼，咕嚕滑出黃澄澄的蛋黃，拿起筷子攪一攪！', interactFeedback: '「叩叩！金黃蛋黃滑出嚟啦！」' },
-    { id: 'ck4', category: '🍳 煮飯', title: '拿大湯匙攪拌湯湯', theme: 'cook-soup', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🍲', hintText: '點一點攪湯湯！', text: '大湯鍋裡「咕嘟咕嘟」冒熱氣，有玉米同紅蘿蔔，蜜柑男孩拿大木匙輕輕攪一攪！', speechText: '大湯鍋裡咕嘟咕嘟冒熱氣，有玉米同紅蘿蔔，蜜柑男孩拿大木匙輕輕攪一攪！', interactFeedback: '「咕嘟咕嘟，香噴噴蔬菜湯！」' },
-    { id: 'ck5', category: '🍳 煮飯', title: '搓搓麵團做小饅頭', theme: 'cook-dough', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🥟', hintText: '點一點搓麵團！', text: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆小橘子形狀的可愛小饅頭！', speechText: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆小橘子形狀的可愛小饅頭！', interactFeedback: '「搓呀搓，變成可愛小饅頭！」' },
-    { id: 'ck6', category: '🍳 煮飯', title: '小心爐火唔好摸', theme: 'cook-safe', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '🔥', hintText: '點一點退後一步！', text: '煮飯爐頭熱呼呼，蜜柑男孩記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', speechText: '煮飯爐頭熱呼呼，蜜柑男孩記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', interactFeedback: '「爐火好熱，企遠少少最安全！」' },
-    { id: 'ck7', category: '🍳 煮飯', title: '香噴噴飯菜上桌囉', theme: 'cook-serve', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍽️', hintText: '點一點端飯菜！', text: '叮咚！美味晚餐煮好啦！蜜柑男孩幫忙擺好小匙羹：「爸爸媽媽請開餐！」', speechText: '叮咚！美味晚餐煮好啦！蜜柑男孩幫忙擺好小匙羹：爸爸媽媽請開餐！', interactFeedback: '「大家請開餐，好香呀！」' },
+    { id: 'ck4', category: '🍳 煮飯', title: '拿大湯匙攪拌湯湯', theme: 'cook-soup', bgGradient: 'linear-gradient(180deg, #FFEDD5 0%, #FED7AA 64%, #FECACA 64%, #F87171 100%)', hintEmoji: '🍲', hintText: '點一點攪湯湯！', text: '大湯鍋裡「咕嘟咕嘟」冒熱氣，有玉米同紅蘿蔔，鬼鬼公仔拿大木匙輕輕攪一攪！', speechText: '大湯鍋裡咕嘟咕嘟冒熱氣，有玉米同紅蘿蔔，鬼鬼公仔拿大木匙輕輕攪一攪！', interactFeedback: '「咕嘟咕嘟，香噴噴蔬菜湯！」' },
+    { id: 'ck5', category: '🍳 煮飯', title: '搓搓麵團做小饅頭', theme: 'cook-dough', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FDE68A 64%, #FBBF24 100%)', hintEmoji: '🥟', hintText: '點一點搓麵團！', text: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆圓滾滾的可愛小饅頭！', speechText: '白白麵團軟綿綿，左搓搓、右揉揉，捏成一顆圓滾滾的可愛小饅頭！', interactFeedback: '「搓呀搓，變成可愛小饅頭！」' },
+    { id: 'ck6', category: '🍳 煮飯', title: '小心爐火唔好摸', theme: 'cook-safe', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '🔥', hintText: '點一點退後一步！', text: '煮飯爐頭熱呼呼，鬼鬼公仔記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', speechText: '煮飯爐頭熱呼呼，鬼鬼公仔記得安全守則：企遠少少唔伸手摸，做個安全好寶寶！', interactFeedback: '「爐火好熱，企遠少少最安全！」' },
+    { id: 'ck7', category: '🍳 煮飯', title: '香噴噴飯菜上桌囉', theme: 'cook-serve', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🍽️', hintText: '點一點端飯菜！', text: '叮咚！美味晚餐煮好啦！鬼鬼公仔幫忙擺好小匙羹：「爸爸媽媽請開餐！」', speechText: '叮咚！美味晚餐煮好啦！鬼鬼公仔幫忙擺好小匙羹：爸爸媽媽請開餐！', interactFeedback: '「大家請開餐，好香呀！」' },
 
     // 十二、洗頭主題（第 74 - 79 篇）
     { id: 'hw1', category: '🧴 洗頭', title: '戴好洗頭帽唔怕水', theme: 'hair-cap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #38BDF8 100%)', hintEmoji: '👑', hintText: '點一點戴洗頭帽！', text: '洗頭時間到！先戴上黃色小皇冠洗頭帽，保護眼睛同耳仔，一滴水都唔會入眼！', speechText: '洗頭時間到！先戴上黃色小皇冠洗頭帽，保護眼睛同耳仔，一滴水都唔會入眼！', interactFeedback: '「戴好洗頭帽，好似小皇冠！」' },
-    { id: 'hw2', category: '🧴 洗頭', title: '溫水淋濕小頭髮', theme: 'hair-water', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 64%, #7BD7FF 64%, #0284C7 100%)', hintEmoji: '🚿', hintText: '點一點淋溫水！', text: '花灑噴出暖笠笠溫水，「沙沙沙」淋濕頭髮同綠葉子，好似落暖暖小雨！', speechText: '花灑噴出暖笠笠溫水，沙沙沙淋濕頭髮同綠葉子，好似落暖暖小雨！', interactFeedback: '「暖笠笠溫水，好舒服呀！」' },
+    { id: 'hw2', category: '🧴 洗頭', title: '溫水淋濕小頭髮', theme: 'hair-water', bgGradient: 'linear-gradient(180deg, #D9F5FF 0%, #B4EAFF 64%, #7BD7FF 64%, #0284C7 100%)', hintEmoji: '🚿', hintText: '點一點淋溫水！', text: '花灑噴出暖笠笠溫水，「沙沙沙」淋濕小頭仔，好似落暖暖小雨！', speechText: '花灑噴出暖笠笠溫水，沙沙沙淋濕小頭仔，好似落暖暖小雨！', interactFeedback: '「暖笠笠溫水，好舒服呀！」' },
     { id: 'hw3', category: '🧴 洗頭', title: '搓出好多白泡泡', theme: 'hair-foam', bgGradient: 'linear-gradient(180deg, #E0E7FF 0%, #C7D2FE 64%, #BAE6FD 64%, #38BDF8 100%)', hintEmoji: '🫧', hintText: '點一點搓泡泡！', text: '擠一點香香洗頭水，雙手「搓搓搓」，頭頂變出一朵大大的白色雲朵泡泡！', speechText: '擠一點香香洗頭水，雙手搓搓搓，頭頂變出一朵大大的白色雲朵泡泡！', interactFeedback: '「頭頂有朵白雲泡泡啦！」' },
-    { id: 'hw4', category: '🧴 洗頭', title: '閉上眼睛沖乾淨', theme: 'hair-rinse', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #3B82F6 100%)', hintEmoji: '😌', hintText: '點一點閉眼睛！', text: '仰起頭仔閉上眼，爸爸媽媽幫忙「嘩啦啦」沖走泡泡，蜜柑男孩好勇敢唔怕水！', speechText: '仰起頭仔閉上眼，爸爸媽媽幫忙嘩啦啦沖走泡泡，蜜柑男孩好勇敢唔怕水！', interactFeedback: '「閉起眼睛，我好勇敢唔怕水！」' },
+    { id: 'hw4', category: '🧴 洗頭', title: '閉上眼睛沖乾淨', theme: 'hair-rinse', bgGradient: 'linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 64%, #93C5FD 64%, #3B82F6 100%)', hintEmoji: '😌', hintText: '點一點閉眼睛！', text: '仰起頭仔閉上眼，爸爸媽媽幫忙「嘩啦啦」沖走泡泡，鬼鬼公仔好勇敢唔怕水！', speechText: '仰起頭仔閉上眼，爸爸媽媽幫忙嘩啦啦沖走泡泡，鬼鬼公仔好勇敢唔怕水！', interactFeedback: '「閉起眼睛，我好勇敢唔怕水！」' },
     { id: 'hw5', category: '🧴 洗頭', title: '大毛巾包頭擦乾乾', theme: 'hair-towel', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🧣', hintText: '點一點擦頭髮！', text: '用厚厚軟綿綿的大毛巾包住頭仔，左擦擦、右抹抹，吸乾水珠珠好清爽！', speechText: '用厚厚軟綿綿的大毛巾包住頭仔，左擦擦、右抹抹，吸乾水珠珠好清爽！', interactFeedback: '「軟綿綿毛巾，擦得好乾爽！」' },
-    { id: 'hw6', category: '🧴 洗頭', title: '吹風機呼呼吹乾爽', theme: 'hair-dry', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '💨', hintText: '點一點吹暖風！', text: '風筒「呼——」吹出暖暖微風，頭髮乾爽蓬鬆，綠葉子閃閃發亮香噴噴！', speechText: '風筒呼吹出暖暖微風，頭髮乾爽蓬鬆，綠葉子閃閃發亮香噴噴！', interactFeedback: '「暖風呼呼吹，頭仔香噴噴！」' },
+    { id: 'hw6', category: '🧴 洗頭', title: '吹風機呼呼吹乾爽', theme: 'hair-dry', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #FB923C 100%)', hintEmoji: '💨', hintText: '點一點吹暖風！', text: '風筒「呼——」吹出暖暖微風，頭仔乾爽蓬鬆，白白鬼鬼閃閃發亮香噴噴！', speechText: '風筒呼吹出暖暖微風，頭仔乾爽蓬鬆，白白鬼鬼閃閃發亮香噴噴！', interactFeedback: '「暖風呼呼吹，鬼鬼香噴噴！」' },
 
     // 十三、洗手主題（第 80 - 85 篇）
     { id: 'hd1', category: '🧼 洗手', title: '回家吃飯前先洗手', theme: 'hand-tap', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #7DD3FC 64%, #0284C7 100%)', hintEmoji: '🚰', hintText: '點一點開水龍頭！', text: '出去玩完返屋企，吃飯之前要記住：捲起袖子開水龍頭，先把小手沖濕濕！', speechText: '出去玩完返屋企，吃飯之前要記住：捲起袖子開水龍頭，先把小手沖濕濕！', interactFeedback: '「捲起袖子，唔會整濕衫！」' },
@@ -318,29 +333,46 @@
     { id: 'hd6', category: '🧼 洗手', title: '小手帕擦乾香噴噴', theme: 'hand-dry', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '✨', hintText: '點一點擦乾小手！', text: '拿掛在旁邊的小手帕擦乾小手，聞一聞香噴噴、乾爽爽，準備開餐囉！', speechText: '拿掛在旁邊的小手帕擦乾小手，聞一聞香噴噴、乾爽爽，準備開餐囉！', interactFeedback: '「小手白白淨，香噴噴！」' },
 
     // 十四、看故事書主題（第 86 - 92 篇）
-    { id: 'bk1', category: '📚 看故事書', title: '去圖書角揀本故事書', theme: 'book-pick', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '📚', hintText: '點一點揀故事書！', text: '書架上有好多彩色繪本！蜜柑男孩挑了一本有小動物封面的大圖畫書！', speechText: '書架上有好多彩色繪本！蜜柑男孩挑了一本有小動物封面的大圖畫書！', interactFeedback: '「呢本小動物故事書好靚呀！」' },
+    { id: 'bk1', category: '📚 看故事書', title: '去圖書角揀本故事書', theme: 'book-pick', bgGradient: 'linear-gradient(180deg, #FEF3C7 0%, #FDE68A 64%, #FDBA74 64%, #EA580C 100%)', hintEmoji: '📚', hintText: '點一點揀故事書！', text: '書架上有好多彩色繪本！鬼鬼公仔挑了一本有小動物封面的大圖畫書！', speechText: '書架上有好多彩色繪本！鬼鬼公仔挑了一本有小動物封面的大圖畫書！', interactFeedback: '「呢本小動物故事書好靚呀！」' },
     { id: 'bk2', category: '📚 看故事書', title: '輕輕翻頁唔撕書', theme: 'book-flip', bgGradient: 'linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 64%, #FED7AA 64%, #FB923C 100%)', hintEmoji: '📖', hintText: '點一點輕輕翻頁！', text: '小手指捏住書角「沙——」輕輕翻一頁，愛護圖書唔撕爛，書本寶寶笑瞇瞇！', speechText: '小手指捏住書角沙輕輕翻一頁，愛護圖書唔撕爛，書本寶寶笑瞇瞇！', interactFeedback: '「輕輕翻頁，我好愛惜書本！」' },
-    { id: 'bk3', category: '📚 看故事書', title: '小手指指認小動物', theme: 'book-point', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🦁', hintText: '點一點認動物！', text: '「呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！」蜜柑男孩邊指邊學動物叫！', speechText: '呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！蜜柑男孩邊指邊學動物叫！', interactFeedback: '「獅子吼——長頸鹿脖子長長！」' },
-    { id: 'bk4', category: '📚 看故事書', title: '拉一拉立體機關書', theme: 'book-popup', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #E0E7FF 64%, #818CF8 100%)', hintEmoji: '🎁', hintText: '點一點拉機關！', text: '拉開書頁裡的小機關，「哇！」一隻大恐龍彈出來！蜜柑男孩驚喜拍拍手！', speechText: '拉開書頁裡的小機關，哇！一隻大恐龍彈出來！蜜柑男孩驚喜拍拍手！', interactFeedback: '「哇！立體恐龍彈出嚟啦！」' },
-    { id: 'bk5', category: '📚 看故事書', title: '坐在媽媽懷裡聽故事', theme: 'book-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #EC4899 100%)', hintEmoji: '👩‍👦', hintText: '點一點聽媽媽講！', text: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，蜜柑男孩聽得入迷了！', speechText: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，蜜柑男孩聽得入迷了！', interactFeedback: '「媽媽講故事好好聽呀！」' },
-    { id: 'bk6', category: '📚 看故事書', title: '學講故事裡的新詞語', theme: 'book-talk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '💬', hintText: '點一點跟著講！', text: '「太陽公公、小花朵、大蘋果！」蜜柑男孩跟著故事大聲講，越講越清晰！', speechText: '太陽公公、小花朵、大蘋果！蜜柑男孩跟著故事大聲講，越講越清晰！', interactFeedback: '「我識講好多新詞語啦！」' },
-    { id: 'bk7', category: '📚 看故事書', title: '看完故事放回書架', theme: 'book-shelf', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '✨', hintText: '點一點放好書！', text: '故事講完啦，蜜柑男孩雙手捧著繪本整齊放回書架：「故事書，下次再睇！」', speechText: '故事講完啦，蜜柑男孩雙手捧著繪本整齊放回書架：故事書，下次再睇！', interactFeedback: '「書本放整齊，下次再一齊睇！」' },
+    { id: 'bk3', category: '📚 看故事書', title: '小手指指認小動物', theme: 'book-point', bgGradient: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '🦁', hintText: '點一點認動物！', text: '「呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！」鬼鬼公仔邊指邊學動物叫！', speechText: '呢隻係獅子吼吼叫，呢隻係長頸鹿高高企！鬼鬼公仔邊指邊學動物叫！', interactFeedback: '「獅子吼——長頸鹿脖子長長！」' },
+    { id: 'bk4', category: '📚 看故事書', title: '拉一拉立體機關書', theme: 'book-popup', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #E0E7FF 64%, #818CF8 100%)', hintEmoji: '🎁', hintText: '點一點拉機關！', text: '拉開書頁裡的小機關，「哇！」一隻大恐龍彈出來！鬼鬼公仔驚喜拍拍手！', speechText: '拉開書頁裡的小機關，哇！一隻大恐龍彈出來！鬼鬼公仔驚喜拍拍手！', interactFeedback: '「哇！立體恐龍彈出嚟啦！」' },
+    { id: 'bk5', category: '📚 看故事書', title: '坐在媽媽懷裡聽故事', theme: 'book-mom', bgGradient: 'linear-gradient(180deg, #FCE7F3 0%, #FBCFE8 64%, #F9A8D4 64%, #EC4899 100%)', hintEmoji: '👩‍👦', hintText: '點一點聽媽媽講！', text: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，鬼鬼公仔聽得入迷了！', speechText: '靠在媽媽暖暖的懷裡，聽媽媽用溫柔聲音講故事，鬼鬼公仔聽得入迷了！', interactFeedback: '「媽媽講故事好好聽呀！」' },
+    { id: 'bk6', category: '📚 看故事書', title: '學講故事裡的新詞語', theme: 'book-talk', bgGradient: 'linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 64%, #FEF3C7 64%, #FDE68A 100%)', hintEmoji: '💬', hintText: '點一點跟著講！', text: '「太陽公公、小花朵、大蘋果！」鬼鬼公仔跟著故事大聲講，越講越清晰！', speechText: '太陽公公、小花朵、大蘋果！鬼鬼公仔跟著故事大聲講，越講越清晰！', interactFeedback: '「我識講好多新詞語啦！」' },
+    { id: 'bk7', category: '📚 看故事書', title: '看完故事放回書架', theme: 'book-shelf', bgGradient: 'linear-gradient(180deg, #FEF9C3 0%, #FEF08A 64%, #BBF7D0 64%, #4ADE80 100%)', hintEmoji: '✨', hintText: '點一點放好書！', text: '故事講完啦，鬼鬼公仔雙手捧著繪本整齊放回書架：「故事書，下次再睇！」', speechText: '故事講完啦，鬼鬼公仔雙手捧著繪本整齊放回書架：故事書，下次再睇！', interactFeedback: '「書本放整齊，下次再一齊睇！」' },
 
     // 十五、睇電影主題（第 93 - 100 篇）
     { id: 'mv1', category: '🎬 睇電影', title: '家庭小戲院開幕囉', theme: 'movie-home', bgGradient: 'linear-gradient(180deg, #1E1B4B 0%, #312E81 64%, #4338CA 64%, #1E1B4B 100%)', hintEmoji: '🎬', hintText: '點一點開大電視！', text: '週末親子時間到！拉上窗簾關掉大燈，客廳變成溫馨的家庭小戲院囉！', speechText: '週末親子時間到！拉上窗簾關掉大燈，客廳變成溫馨的家庭小戲院囉！', interactFeedback: '「家庭小戲院準備開場啦！」' },
-    { id: 'mv2', category: '🎬 睇電影', title: '拿著小戲票排隊入場', theme: 'movie-ticket', bgGradient: 'linear-gradient(180deg, #312E81 0%, #4C1D95 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🎟️', hintText: '點一點遞戲票！', text: '蜜柑男孩拿著爸爸畫的卡通小戲票，「叮咚」檢票入場，坐上軟綿綿大梳化！', speechText: '蜜柑男孩拿著爸爸畫的卡通小戲票，叮咚檢票入場，坐上軟綿綿大梳化！', interactFeedback: '「我有小戲票，坐定定等開場！」' },
+    { id: 'mv2', category: '🎬 睇電影', title: '拿著小戲票排隊入場', theme: 'movie-ticket', bgGradient: 'linear-gradient(180deg, #312E81 0%, #4C1D95 64%, #FDE68A 64%, #F59E0B 100%)', hintEmoji: '🎟️', hintText: '點一點遞戲票！', text: '鬼鬼公仔拿著爸爸畫的卡通小戲票，「叮咚」檢票入場，坐上軟綿綿大梳化！', speechText: '鬼鬼公仔拿著爸爸畫的卡通小戲票，叮咚檢票入場，坐上軟綿綿大梳化！', interactFeedback: '「我有小戲票，坐定定等開場！」' },
     { id: 'mv3', category: '🎬 睇電影', title: '香脆爆谷一人一粒', theme: 'movie-popcorn', bgGradient: 'linear-gradient(180deg, #1E293B 0%, #334155 64%, #FEF3C7 64%, #FBBF24 100%)', hintEmoji: '🍿', hintText: '點一點吃爆谷！', text: '捧著小紙杯裝著香甜爆谷，「咔嚓」吃一粒，仲分給爸爸媽媽一齊食！', speechText: '捧著小紙杯裝著香甜爆谷，咔嚓吃一粒，仲分給爸爸媽媽一齊食！', interactFeedback: '「香甜爆谷，爸爸媽媽一齊食！」' },
-    { id: 'mv4', category: '🎬 睇電影', title: '可愛小動物卡通片', theme: 'movie-cartoon', bgGradient: 'linear-gradient(180deg, #1E1B4B 0%, #2E1065 64%, #38BDF8 64%, #0284C7 100%)', hintEmoji: '📺', hintText: '點一點看卡通！', text: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，蜜柑男孩看得拍手笑！', speechText: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，蜜柑男孩看得拍手笑！', interactFeedback: '「小企鵝跳舞好得意呀！」' },
-    { id: 'mv5', category: '🎬 睇電影', title: '睇電影細細聲唔嘈喧', theme: 'movie-quiet', bgGradient: 'linear-gradient(180deg, #0F172A 0%, #1E293B 64%, #475569 64%, #334155 100%)', hintEmoji: '🤫', hintText: '點一點細細聲！', text: '電影開場要保持安靜，蜜柑男孩豎起小手指「噓——」，細細聲講話真有禮貌！', speechText: '電影開場要保持安靜，蜜柑男孩豎起小手指噓，細細聲講話真有禮貌！', interactFeedback: '「噓——睇戲要細細聲最乖！」' },
-    { id: 'mv6', category: '🎬 睇電影', title: '跟著電影音樂拍拍手', theme: 'movie-music', bgGradient: 'linear-gradient(180deg, #312E81 0%, #5B21B6 64%, #F472B6 64%, #DB2777 100%)', hintEmoji: '🎵', hintText: '點一點打拍子！', text: '電影裡響起歡樂的主題曲，蜜柑男孩坐在梳化上拍拍手、搖搖腳，開心打節拍！', speechText: '電影裡響起歡樂的主題曲，蜜柑男孩坐在梳化上拍拍手、搖搖腳，開心打節拍！', interactFeedback: '「拍拍手，電影音樂好好聽！」' },
-    { id: 'mv7', category: '🎬 睇電影', title: '坐定定休息對眼仔', theme: 'movie-eyes', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #334155 64%, #86EFAC 64%, #22C55E 100%)', hintEmoji: '👀', hintText: '點一點眨眨眼！', text: '坐遠少少睇螢幕，電影看完啦，蜜柑男孩眨眨眼、望望綠色植物休息眼睛！', speechText: '坐遠少少睇螢幕，電影看完啦，蜜柑男孩眨眨眼、望望綠色植物休息眼睛！', interactFeedback: '「眨眨眼望遠處，保護精靈大眼睛！」' },
-    { id: 'mv8', category: '🎬 睇電影', title: '快樂一天說晚安', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '🌙', hintText: '點一點跟世界說晚安！', text: '100 篇快樂故事陪伴蜜柑男孩長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', speechText: '一百篇快樂故事陪伴蜜柑男孩長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', interactFeedback: '「呼……晚安，聽日再一齊玩！」' }
+    { id: 'mv4', category: '🎬 睇電影', title: '可愛小動物卡通片', theme: 'movie-cartoon', bgGradient: 'linear-gradient(180deg, #1E1B4B 0%, #2E1065 64%, #38BDF8 64%, #0284C7 100%)', hintEmoji: '📺', hintText: '點一點看卡通！', text: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，鬼鬼公仔看得拍手笑！', speechText: '大銀幕亮起來了！小熊同小企鵝在雪地裡溜冰跳舞，鬼鬼公仔看得拍手笑！', interactFeedback: '「小企鵝跳舞好得意呀！」' },
+    { id: 'mv5', category: '🎬 睇電影', title: '睇電影細細聲唔嘈喧', theme: 'movie-quiet', bgGradient: 'linear-gradient(180deg, #0F172A 0%, #1E293B 64%, #475569 64%, #334155 100%)', hintEmoji: '🤫', hintText: '點一點細細聲！', text: '電影開場要保持安靜，鬼鬼公仔豎起小手指「噓——」，細細聲講話真有禮貌！', speechText: '電影開場要保持安靜，鬼鬼公仔豎起小手指噓，細細聲講話真有禮貌！', interactFeedback: '「噓——睇戲要細細聲最乖！」' },
+    { id: 'mv6', category: '🎬 睇電影', title: '跟著電影音樂拍拍手', theme: 'movie-music', bgGradient: 'linear-gradient(180deg, #312E81 0%, #5B21B6 64%, #F472B6 64%, #DB2777 100%)', hintEmoji: '🎵', hintText: '點一點打拍子！', text: '電影裡響起歡樂的主題曲，鬼鬼公仔坐在梳化上拍拍手、搖搖腳，開心打節拍！', speechText: '電影裡響起歡樂的主題曲，鬼鬼公仔坐在梳化上拍拍手、搖搖腳，開心打節拍！', interactFeedback: '「拍拍手，電影音樂好好聽！」' },
+    { id: 'mv7', category: '🎬 睇電影', title: '坐定定休息對眼仔', theme: 'movie-eyes', bgGradient: 'linear-gradient(180deg, #1E294B 0%, #334155 64%, #86EFAC 64%, #22C55E 100%)', hintEmoji: '👀', hintText: '點一點眨眨眼！', text: '坐遠少少睇螢幕，電影看完啦，鬼鬼公仔眨眨眼、望望綠色植物休息眼睛！', speechText: '坐遠少少睇螢幕，電影看完啦，鬼鬼公仔眨眨眼、望望綠色植物休息眼睛！', interactFeedback: '「眨眨眼望遠處，保護精靈大眼睛！」' },
+    { id: 'mv8', category: '🎬 睇電影', title: '快樂一天說晚安', theme: 'sleeping', bgGradient: 'linear-gradient(180deg, #161E38 0%, #243159 64%, #304173 64%, #1F2B4D 100%)', hintEmoji: '🌙', hintText: '點一點跟世界說晚安！', text: '100 篇快樂故事陪伴鬼鬼公仔長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', speechText: '一百篇快樂故事陪伴鬼鬼公仔長大！蓋好小被被閉上眼，晚安，甜甜夢鄉見！', interactFeedback: '「呼……晚安，聽日再一齊玩！」' }
   ];
+
+  // 校對並標準化全部 100 篇故事內容，確保每篇都有清晰、完整且適合 2 歲幼兒共讀的粵語內容
+  const NORMALIZED_STORY_PAGES = STORY_PAGES.map((page, index) => {
+    const cleanText = String(page.text || '').trim();
+    const cleanSpeech = String(page.speechText || cleanText).trim();
+    const cleanFeedback = String(page.interactFeedback || '「好開心呀，一齊玩！」').trim();
+    return {
+      ...page,
+      pageNumber: index + 1,
+      title: String(page.title || `第 ${index + 1} 篇小故事`).trim(),
+      text: cleanText,
+      speechText: cleanSpeech,
+      interactFeedback: cleanFeedback
+    };
+  });
 
   const appState = {
     currentPage: 0,
+    characterTheme: 'ghost', // 'ghost' | 'mikan'
     isMuted: false,
     interactCount: 0,
+    audioUnlocked: false,
     cantoneseVoice: null,
     cantoneseVoices: [],
     voiceConfig: {
@@ -352,6 +384,29 @@
   };
 
   let audioCtx = null;
+  let speechKeepAliveTimer = null;
+  let speechWatchdogTimer = null;
+  let speechSessionId = 0;
+
+  // 首次使用者手勢時解鎖 Web Audio 與 SpeechSynthesis，解決部分手機/瀏覽器初始靜音限制
+  function unlockSpeechAndAudio() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+      if (!appState.audioUnlocked && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        appState.audioUnlocked = true;
+        detectCantoneseVoice();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      }
+    } catch (err) {}
+  }
 
   // 初始化溫柔音效（無需外部音檔，純 Web Audio API 產生兒童互動音效）
   function playGentleChime(type) {
@@ -396,6 +451,39 @@
     } catch (err) {}
   }
 
+  // 清除朗讀排程與防卡死計時器
+  function clearSpeechTimers() {
+    if (speechKeepAliveTimer) {
+      clearInterval(speechKeepAliveTimer);
+      speechKeepAliveTimer = null;
+    }
+    if (speechWatchdogTimer) {
+      clearTimeout(speechWatchdogTimer);
+      speechWatchdogTimer = null;
+    }
+  }
+
+  // 將書面語微調為更自然的粵語朗讀發音（只影響發音，不改畫面故事文字）
+  function normalizeCantoneseSpeechText(rawText) {
+    return String(rawText || '')
+      .replace(/的/g, '嘅')
+      .replace(/在/g, '喺')
+      .replace(/跟/g, '同')
+      .replace(/給/g, '畀')
+      .replace(/非常/g, '好')
+      .replace(/很/g, '好')
+      .replace(/哪裡/g, '邊度')
+      .replace(/什麼/g, '乜嘢')
+      .replace(/一起/g, '一齊')
+      .replace(/回家/g, '返屋企')
+      .replace(/睡覺/g, '瞓覺')
+      .replace(/吃飯/g, '食飯')
+      .replace(/吃/g, '食')
+      .replace(/吧/g, '啦')
+      .replace(/呢/g, '呢')
+      .trim();
+  }
+
   // 自動搜尋裝置內建的粵語（zh-HK / Cantonese）語音，絕不退回 zh-TW 或普通話
   function detectCantoneseVoice() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -435,7 +523,8 @@
           const name = String(v.name || '').toLowerCase();
           const lang = String(v.lang || '').toLowerCase();
           let s = 0;
-          if (lang.includes('zh-hk') || lang.includes('yue')) s += 20;
+          if (lang === 'zh-hk' || lang.startsWith('zh-hk-') || lang.startsWith('yue')) s += 30;
+          if (/sin-ji|hiugaai|tracy|danny/i.test(name)) s += 25;
           if (appState.voiceConfig.engine === 'natural') {
             if (/natural|neural|enhanced|premium|wavenet|studio|siri/i.test(name)) s += 50;
             if (!v.localService) s += 15;
@@ -456,6 +545,8 @@
       if (chosenVoice) {
         const modeLabel = appState.voiceConfig.engine === 'natural' ? '真人感聲線' : '裝置粵語聲線';
         badge.textContent = `${modeLabel}：${chosenVoice.name}（${chosenVoice.lang}）`;
+      } else if (voices.length === 0) {
+        badge.textContent = '⏳ 正在載入廣東話語音引擎...';
       } else {
         badge.textContent = '⚠️ 未偵測到廣東話語音（已停用普通話）';
       }
@@ -535,124 +626,307 @@
       appState.isMuted = false;
       updateMuteButtonUI();
     }
-    const page = STORY_PAGES[appState.currentPage];
+    const charName = getActiveCharacterName();
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
     const sampleText = page
-      ? `你好呀！我係蜜柑男孩。${page.title}，一齊聽故仔啦！`
-      : '你好呀！我係蜜柑男孩，一齊聽粵語故仔啦！';
+      ? `你好呀！我係${charName}。${adaptTextForCharacter(page.title)}，一齊聽故仔啦！`
+      : `你好呀！我係${charName}，一齊聽粵語故仔啦！`;
     speakCantonese(sampleText);
   }
 
-  // 將句子按標點分段朗讀，讓停頓與呼吸感更像真人說故事
-  function speakCantonese(textToRead) {
-    if (appState.isMuted) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const voice = appState.cantoneseVoice || detectCantoneseVoice();
-      if (!voice) {
-        const badge = document.getElementById('voice-status-badge');
-        if (badge) {
-          badge.textContent = '⚠️ 裝置未裝粵語包（請於系統設定加入廣東話）';
-        }
-        return;
-      }
+  function updateMuteButtonUI() {
+    const iconEl = document.getElementById('mute-icon');
+    const labelEl = document.getElementById('mute-label');
+    const btnEl = document.getElementById('mute-btn');
+    if (!iconEl || !labelEl || !btnEl) return;
 
-      const prosody = getPersonaProsody();
-      const segments = String(textToRead || '')
-        .split(/(?<=[！。？…；，、：])/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const listToSpeak = segments.length > 0 ? segments : [String(textToRead || '')];
-
-      listToSpeak.forEach((seg, idx) => {
-        const utterance = new SpeechSynthesisUtterance(seg);
-        utterance.voice = voice;
-        utterance.lang = 'zh-HK';
-        utterance.rate = prosody.rate;
-        utterance.pitch = idx === listToSpeak.length - 1 ? Math.max(0.88, prosody.pitch - 0.03) : prosody.pitch;
-        utterance.volume = 1;
-        window.speechSynthesis.speak(utterance);
-      });
-    } catch (err) {}
+    if (appState.isMuted) {
+      iconEl.textContent = '🔇';
+      labelEl.textContent = '靜音';
+      btnEl.className = 'rounded-3xl py-3.5 px-2 bg-slate-100 text-slate-500 font-black text-base flex items-center justify-center gap-1.5 border-2 border-slate-200 transition active:scale-95 cursor-pointer';
+    } else {
+      iconEl.textContent = '🔊';
+      labelEl.textContent = '朗讀中';
+      btnEl.className = 'rounded-3xl py-3.5 px-2 bg-sky-btn text-sky-text font-black text-base flex items-center justify-center gap-1.5 border-2 border-sky-200 shadow-xs transition active:scale-95 cursor-pointer';
+    }
   }
 
-  function replayCurrentSpeech() {
+  function getActiveCharacterName() {
+    return appState.characterTheme === 'mikan' ? '蜜柑男孩' : '鬼鬼公仔';
+  }
+
+  function adaptTextForCharacter(rawText) {
+    const text = String(rawText || '');
+    if (appState.characterTheme === 'mikan') {
+      return text.replace(/鬼鬼公仔/g, '蜜柑男孩').replace(/小鬼鬼/g, '蜜柑男孩');
+    }
+    return text.replace(/蜜柑男孩/g, '鬼鬼公仔');
+  }
+
+  function updateCharacterHeaderUI() {
+    const isMikan = appState.characterTheme === 'mikan';
+    const headerIcon = document.getElementById('header-character-icon');
+    const mainTitle = document.getElementById('main-story-title');
+    const ghostBtn = document.getElementById('select-char-ghost');
+    const mikanBtn = document.getElementById('select-char-mikan');
+
+    if (headerIcon) headerIcon.textContent = isMikan ? '🍊' : '👻';
+    if (mainTitle) {
+      mainTitle.textContent = isMikan
+        ? '蜜柑男孩 100 篇故事書'
+        : '鬼鬼公仔 100 篇故事書';
+    }
+    if (ghostBtn) {
+      ghostBtn.className = !isMikan
+        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs cursor-pointer'
+        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70 cursor-pointer';
+    }
+    if (mikanBtn) {
+      mikanBtn.className = isMikan
+        ? 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 bg-white text-mikan-deep shadow-2xs cursor-pointer'
+        : 'px-2 py-1 rounded-full text-xs font-black transition flex items-center gap-1 text-amber-800 hover:bg-amber-200/70 cursor-pointer';
+    }
+  }
+
+  function setCharacterTheme(theme) {
+    const targetTheme = theme === 'mikan' ? 'mikan' : 'ghost';
+    unlockSpeechAndAudio();
+    if (appState.characterTheme === targetTheme) {
+      const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+      if (!appState.isMuted && page) {
+        speakCantonese(adaptTextForCharacter(page.speechText));
+      }
+      return;
+    }
+
+    appState.characterTheme = targetTheme;
+    updateCharacterHeaderUI();
+    renderStoryPage(false);
+
+    const charName = getActiveCharacterName();
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+    const announce = `已換成${charName}做主角！`;
+    const counterPill = document.getElementById('interact-counter-pill');
+    if (counterPill) {
+      counterPill.textContent = `✨ ${announce}`;
+      counterPill.classList.remove('hidden');
+    }
+    playGentleChime('happy');
+    if (!appState.isMuted && page) {
+      speakCantonese(`${announce}${adaptTextForCharacter(page.speechText)}`);
+    }
+  }
+
+  function toggleCharacterTheme() {
+    setCharacterTheme(appState.characterTheme === 'ghost' ? 'mikan' : 'ghost');
+  }
+
+  function forceUnlockAndSpeakCurrent() {
+    unlockSpeechAndAudio();
     if (appState.isMuted) {
       appState.isMuted = false;
       updateMuteButtonUI();
     }
-    const page = STORY_PAGES[appState.currentPage];
-    if (page) speakCantonese(page.speechText);
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+    if (page) speakCantonese(adaptTextForCharacter(page.speechText));
+  }
+
+  function replayCurrentSpeech() {
+    forceUnlockAndSpeakCurrent();
   }
 
   function toggleMute() {
+    unlockSpeechAndAudio();
     appState.isMuted = !appState.isMuted;
     if (appState.isMuted) {
+      clearSpeechTimers();
+      speechSessionId += 1;
       try {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       } catch (err) {}
     } else {
-      const page = STORY_PAGES[appState.currentPage];
-      if (page) speakCantonese(page.speechText);
+      const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+      if (page) speakCantonese(adaptTextForCharacter(page.speechText));
     }
     updateMuteButtonUI();
   }
 
-  function updateMuteButtonUI() {
-    const btn = document.getElementById('mute-btn');
-    const icon = document.getElementById('mute-icon');
-    const label = document.getElementById('mute-label');
-    if (!btn || !icon || !label) return;
-    if (appState.isMuted) {
-      btn.className = 'rounded-3xl py-3.5 px-2 bg-rose-50 text-rose-600 font-black text-base flex items-center justify-center gap-1.5 border-2 border-rose-200 shadow-xs transition active:scale-95';
-      icon.textContent = '🔇';
-      label.textContent = '靜音';
-    } else {
-      btn.className = 'rounded-3xl py-3.5 px-2 bg-sky-btn text-sky-text font-black text-base flex items-center justify-center gap-1.5 border-2 border-sky-200 shadow-xs transition active:scale-95';
-      icon.textContent = '🔊';
-      label.textContent = '朗讀中';
+  // 分段朗讀粵語（嚴格只用廣東話／粵語聲線，絕不退回普通話，並加入防卡死保護）
+  function speakCantonese(rawText) {
+    if (appState.isMuted) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+    const badge = document.getElementById('voice-status-badge');
+    const voice = appState.cantoneseVoice || detectCantoneseVoice();
+
+    clearSpeechTimers();
+    speechSessionId += 1;
+    const currentSession = speechSessionId;
+
+    try {
+      window.speechSynthesis.cancel();
+    } catch (err) {}
+
+    if (!voice) {
+      if (badge) {
+        badge.textContent = '⚠️ 找不到廣東話語音包（已停用普通話）';
+      }
+      return;
     }
+
+    const cantoneseText = normalizeCantoneseSpeechText(rawText);
+    if (!cantoneseText) return;
+
+    const segments = cantoneseText
+      .split(/(?<=[。！？…！?；;，,])/g)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const chunks = segments.length > 0 ? segments : [cantoneseText];
+    const prosody = getPersonaProsody();
+
+    const speakChunk = (idx) => {
+      if (currentSession !== speechSessionId || appState.isMuted) return;
+      if (idx >= chunks.length) {
+        clearSpeechTimers();
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(chunks[idx]);
+      utter.lang = voice.lang || 'zh-HK';
+      utter.voice = voice;
+      utter.rate = prosody.rate;
+      utter.pitch = prosody.pitch;
+      utter.volume = 1.0;
+
+      let finished = false;
+      const finishChunk = () => {
+        if (finished || currentSession !== speechSessionId) return;
+        finished = true;
+        if (speechWatchdogTimer) {
+          clearTimeout(speechWatchdogTimer);
+          speechWatchdogTimer = null;
+        }
+        speakChunk(idx + 1);
+      };
+
+      utter.onend = finishChunk;
+      utter.onerror = finishChunk;
+
+      // 防止部分瀏覽器 onend 未觸發導致卡住
+      const estimatedMs = Math.max(2200, chunks[idx].length * 260);
+      speechWatchdogTimer = setTimeout(finishChunk, estimatedMs);
+
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        finishChunk();
+      }
+    };
+
+    // 部分行動裝置在 cancel() 後需極短延遲才穩定開始 speak()
+    setTimeout(() => {
+      if (currentSession !== speechSessionId || appState.isMuted) return;
+      speakChunk(0);
+      speechKeepAliveTimer = setInterval(() => {
+        if (currentSession !== speechSessionId || appState.isMuted) {
+          clearSpeechTimers();
+          return;
+        }
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (err) {}
+      }, 4000);
+    }, 60);
   }
 
-  // 繪製蜜柑男孩角色與每頁專屬場景 SVG（還原上傳玩具公仔與繪本圓潤橘子頭綠葉造型）
+  // 繪製蜜柑男孩或卡通鬼鬼公仔角色與每頁專屬場景 SVG
   function buildMikanIllustration(theme, interacted) {
-    const mikanBody = (cx, cy, expression = 'happy', extra = '') => {
+    const isMikan = appState.characterTheme === 'mikan';
+
+    const characterBody = (cx, cy, expression = 'happy', extra = '') => {
+      if (isMikan) {
+        const mikanEyes = expression === 'sleep'
+          ? `<path d="M${cx - 21} ${cy - 4} Q${cx - 14} ${cy + 2} ${cx - 7} ${cy - 4}" fill="none" stroke="#4A2B11" stroke-width="3.5" stroke-linecap="round"/>
+             <path d="M${cx + 7} ${cy - 4} Q${cx + 14} ${cy + 2} ${cx + 21} ${cy - 4}" fill="none" stroke="#4A2B11" stroke-width="3.5" stroke-linecap="round"/>`
+          : `<circle cx="${cx - 14}" cy="${cy - 5}" r="5.5" fill="#3B1D0A"/>
+             <circle cx="${cx + 14}" cy="${cy - 5}" r="5.5" fill="#3B1D0A"/>
+             <circle cx="${cx - 15.8}" cy="${cy - 7}" r="2" fill="#FFFFFF"/>
+             <circle cx="${cx + 12.2}" cy="${cy - 7}" r="2" fill="#FFFFFF"/>`;
+
+        const mikanMouth = expression === 'open'
+          ? `<ellipse cx="${cx}" cy="${cy + 9}" rx="8.5" ry="9.5" fill="#D93829"/>
+             <ellipse cx="${cx}" cy="${cy + 12.5}" rx="4.8" ry="3.2" fill="#FF8A80"/>`
+          : expression === 'sleep'
+            ? `<circle cx="${cx}" cy="${cy + 9}" r="4" fill="#E05A47"/>`
+            : `<path d="M${cx - 10} ${cy + 7} Q${cx} ${cy + 16} ${cx + 10} ${cy + 7}" fill="none" stroke="#4A2B11" stroke-width="3.4" stroke-linecap="round"/>`;
+
+        return `
+          <g id="mikan-character" class="mikan-bob">
+            <ellipse cx="${cx}" cy="${cy + 54}" rx="30" ry="7" fill="rgba(120, 53, 15, 0.16)"/>
+            <!-- 蜜柑男孩圓潤小身軀與小腳 -->
+            <ellipse cx="${cx}" cy="${cy + 34}" rx="20" ry="16" fill="#FF8C1A" stroke="#E66800" stroke-width="2"/>
+            <ellipse cx="${cx - 10}" cy="${cy + 48}" rx="8" ry="5.5" fill="#E66800"/>
+            <ellipse cx="${cx + 10}" cy="${cy + 48}" rx="8" ry="5.5" fill="#E66800"/>
+            <!-- 蜜柑男孩小手手 -->
+            <ellipse cx="${cx - 24}" cy="${cy + 30}" rx="7.5" ry="5.5" transform="rotate(-22 ${cx - 24} ${cy + 30})" fill="#FF9F38" stroke="#E66800" stroke-width="1.8"/>
+            <ellipse cx="${cx + 24}" cy="${cy + 30}" rx="7.5" ry="5.5" transform="rotate(22 ${cx + 24} ${cy + 30})" fill="#FF9F38" stroke="#E66800" stroke-width="1.8"/>
+            <!-- 圓潤橘子大頭 -->
+            <ellipse cx="${cx}" cy="${cy - 4}" rx="38" ry="33" fill="url(#mikanHeadGrad)" stroke="#E66800" stroke-width="2.4"/>
+            <!-- 頭頂綠葉與果蒂 -->
+            <path d="M${cx} ${cy - 37} L${cx + 2} ${cy - 45}" stroke="#6D3B0E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M${cx + 1} ${cy - 42} Q${cx + 22} ${cy - 56} ${cx + 27} ${cy - 40} Q${cx + 14} ${cy - 35} ${cx + 1} ${cy - 42} Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2"/>
+            <!-- 粉紅腮紅 -->
+            <ellipse cx="${cx - 24}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FB7185" opacity="0.55"/>
+            <ellipse cx="${cx + 24}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FB7185" opacity="0.55"/>
+            ${mikanEyes}
+            ${mikanMouth}
+            ${extra}
+          </g>
+        `;
+      }
+
       const eyes = expression === 'sleep'
-        ? `<path d="M${cx - 22} ${cy - 4} Q${cx - 15} ${cy + 2} ${cx - 8} ${cy - 4}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>
-           <path d="M${cx + 8} ${cy - 4} Q${cx + 15} ${cy + 2} ${cx + 22} ${cy - 4}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>`
-        : `<circle cx="${cx - 15}" cy="${cy - 5}" r="5.2" fill="#2C1808"/>
-           <circle cx="${cx + 15}" cy="${cy - 5}" r="5.2" fill="#2C1808"/>
-           <circle cx="${cx - 16.5}" cy="${cy - 6.5}" r="1.6" fill="#FFFFFF"/>
-           <circle cx="${cx + 13.5}" cy="${cy - 6.5}" r="1.6" fill="#FFFFFF"/>`;
+        ? `<path d="M${cx - 21} ${cy - 6} Q${cx - 14} ${cy} ${cx - 7} ${cy - 6}" fill="none" stroke="#312E81" stroke-width="3.5" stroke-linecap="round"/>
+           <path d="M${cx + 7} ${cy - 6} Q${cx + 14} ${cy} ${cx + 21} ${cy - 6}" fill="none" stroke="#312E81" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<circle cx="${cx - 14}" cy="${cy - 7}" r="5.5" fill="#1E1B4B"/>
+           <circle cx="${cx + 14}" cy="${cy - 7}" r="5.5" fill="#1E1B4B"/>
+           <circle cx="${cx - 15.8}" cy="${cy - 9}" r="2" fill="#FFFFFF"/>
+           <circle cx="${cx + 12.2}" cy="${cy - 9}" r="2" fill="#FFFFFF"/>`;
 
       const mouth = expression === 'open'
-        ? `<ellipse cx="${cx}" cy="${cy + 9}" rx="8.5" ry="9.5" fill="#B91C1C"/>
-           <ellipse cx="${cx}" cy="${cy + 13}" rx="5" ry="3.5" fill="#F87171"/>`
+        ? `<ellipse cx="${cx}" cy="${cy + 7}" rx="8" ry="9" fill="#FB7185"/>
+           <ellipse cx="${cx}" cy="${cy + 10.5}" rx="4.5" ry="3" fill="#FDA4AF"/>`
         : expression === 'sleep'
-          ? `<circle cx="${cx}" cy="${cy + 9}" r="4.5" fill="#D9482B"/>`
-          : `<path d="M${cx - 12} ${cy + 6} Q${cx} ${cy + 17} ${cx + 12} ${cy + 6}" fill="none" stroke="#3D220D" stroke-width="3.5" stroke-linecap="round"/>`;
+          ? `<circle cx="${cx}" cy="${cy + 7}" r="4" fill="#F472B6"/>`
+          : `<path d="M${cx - 10} ${cy + 5} Q${cx} ${cy + 15} ${cx + 10} ${cy + 5}" fill="none" stroke="#312E81" stroke-width="3.4" stroke-linecap="round"/>`;
 
       return `
-        <g id="mikan-character" class="mikan-bob">
-          <!-- 底部柔和投影 -->
-          <ellipse cx="${cx}" cy="${cy + 58}" rx="34" ry="8" fill="rgba(120, 62, 10, 0.2)"/>
-          <!-- 橘色小腳腳 -->
-          <rect x="${cx - 20}" y="${cy + 36}" width="15" height="20" rx="7.5" fill="#FF7B00"/>
-          <rect x="${cx + 5}" y="${cy + 36}" width="15" height="20" rx="7.5" fill="#FF7B00"/>
-          <!-- 圓滾滾橘色小身體 -->
-          <rect x="${cx - 22}" y="${cy + 16}" width="44" height="30" rx="15" fill="url(#mikanBodyGrad)"/>
-          <!-- 橘色小手手 -->
-          <circle cx="${cx - 25}" cy="${cy + 28}" r="7.5" fill="#FF8C1A"/>
-          <circle cx="${cx + 25}" cy="${cy + 28}" r="7.5" fill="#FF8C1A"/>
-          <!-- 標誌性扁圓蜜柑大頭 -->
-          <ellipse cx="${cx}" cy="${cy - 4}" rx="42" ry="31" fill="url(#mikanHeadGrad)"/>
-          <!-- 頭頂翠綠小葉子與蒂頭 -->
-          <rect x="${cx - 3}" y="${cy - 40}" width="6" height="8" rx="3" fill="#4D9E2A"/>
-          <path d="M${cx + 1} ${cy - 37} Q${cx + 18} ${cy - 44} ${cx + 24} ${cy - 33} Q${cx + 11} ${cy - 29} ${cx + 1} ${cy - 35} Z" fill="#5CC232"/>
-          <!-- 紅撲撲腮紅 -->
-          <ellipse cx="${cx - 26}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FF4D4D" opacity="0.5"/>
-          <ellipse cx="${cx + 26}" cy="${cy + 4}" rx="6.5" ry="4" fill="#FF4D4D" opacity="0.5"/>
+        <g id="mikan-character" class="ghost-float">
+          <!-- 底部柔和光影 -->
+          <ellipse cx="${cx}" cy="${cy + 56}" rx="32" ry="7" fill="rgba(76, 29, 149, 0.16)"/>
+          <!-- 可愛卡通鬼鬼身體與波浪下擺 -->
+          <path d="M${cx - 38} ${cy - 4}
+                   A38 38 0 1 1 ${cx + 38} ${cy - 4}
+                   L${cx + 38} ${cy + 42}
+                   Q${cx + 28} ${cy + 49} ${cx + 19} ${cy + 41}
+                   Q${cx + 10} ${cy + 49} ${cx} ${cy + 41}
+                   Q${cx - 10} ${cy + 49} ${cx - 19} ${cy + 41}
+                   Q${cx - 28} ${cy + 49} ${cx - 38} ${cy + 42} Z"
+                fill="url(#ghostBodyGrad)" stroke="#C7D2FE" stroke-width="2.5"/>
+          <!-- 頭頂俏皮小鬼角 -->
+          <path d="M${cx - 16} ${cy - 36} Q${cx - 22} ${cy - 50} ${cx - 9} ${cy - 41} Z" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="2"/>
+          <path d="M${cx + 16} ${cy - 36} Q${cx + 22} ${cy - 50} ${cx + 9} ${cy - 41} Z" fill="#E0E7FF" stroke="#C7D2FE" stroke-width="2"/>
+          <!-- 鬼鬼小手手 -->
+          <ellipse cx="${cx - 40}" cy="${cy + 16}" rx="9" ry="6.5" transform="rotate(-20 ${cx - 40} ${cy + 16})" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="2"/>
+          <ellipse cx="${cx + 40}" cy="${cy + 16}" rx="9" ry="6.5" transform="rotate(20 ${cx + 40} ${cy + 16})" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="2"/>
+          <!-- 粉紅腮紅 -->
+          <ellipse cx="${cx - 24}" cy="${cy + 3}" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.75"/>
+          <ellipse cx="${cx + 24}" cy="${cy + 3}" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.75"/>
           ${eyes}
           ${mouth}
           ${extra}
@@ -662,15 +936,16 @@
 
     const defs = `
       <defs>
-        <radialGradient id="mikanHeadGrad" cx="38%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#FFB84D"/>
-          <stop offset="60%" stop-color="#FF8C1A"/>
-          <stop offset="100%" stop-color="#E66800"/>
+        <radialGradient id="ghostBodyGrad" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="68%" stop-color="#F8FAFC"/>
+          <stop offset="100%" stop-color="#E2E8F0"/>
         </radialGradient>
-        <linearGradient id="mikanBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#FF9429"/>
-          <stop offset="100%" stop-color="#E66800"/>
-        </linearGradient>
+        <radialGradient id="mikanHeadGrad" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#FFB84D"/>
+          <stop offset="65%" stop-color="#FF8C1A"/>
+          <stop offset="100%" stop-color="#EB6A00"/>
+        </radialGradient>
       </defs>
     `;
 
@@ -679,8 +954,8 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(115, 128, 'open')}
-          <!-- 白飯碗（點擊時會飛向蜜柑男孩餵食） -->
+          ${characterBody(115, 128, 'open')}
+          <!-- 白飯碗（點擊時會飛向主角餵食） -->
           <g style="transition: transform 0.35s ease;" transform="translate(${interacted ? -35 : 0}, ${interacted ? -14 : 0})">
             <ellipse cx="222" cy="${bowlY - 4}" rx="28" ry="12" fill="#FFFFFF"/>
             <path d="M192 ${bowlY - 4} Q195 ${bowlY + 24} 222 ${bowlY + 24} Q249 ${bowlY + 24} 252 ${bowlY - 4} Z" fill="#F25C3B"/>
@@ -715,8 +990,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           ${weatherProp}
-          ${mikanBody(160, 130, 'happy')}
-          ${interacted ? '<text x="160" y="72" text-anchor="middle" font-size="24">✨</text>' : ''}
+          ${characterBody(160, 130, 'happy')}
+          ${interacted ? '<text x="160" y="64" text-anchor="middle" font-size="24">✨</text>' : ''}
         </svg>
       `;
     }
@@ -735,7 +1010,7 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="${interacted ? 225 : 205}" y="138" text-anchor="middle" font-size="76" style="transition: all 0.35s ease;">${vehicleEmoji}</text>
-          ${mikanBody(104, 130, 'happy')}
+          ${characterBody(104, 130, 'happy')}
           ${interacted ? '<text x="160" y="64" text-anchor="middle" font-size="24">🎶</text>' : ''}
         </svg>
       `;
@@ -754,8 +1029,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="224" y="134" text-anchor="middle" font-size="66">${schoolEmoji}</text>
-          ${mikanBody(118, 130, 'happy')}
-          ${interacted ? '<text x="160" y="66" text-anchor="middle" font-size="24">🌟</text>' : ''}
+          ${characterBody(118, 130, 'happy')}
+          ${interacted ? '<text x="160" y="64" text-anchor="middle" font-size="24">🌟</text>' : ''}
         </svg>
       `;
     }
@@ -772,8 +1047,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="224" y="134" text-anchor="middle" font-size="66">${clothesEmoji}</text>
-          ${mikanBody(118, 130, 'happy')}
-          ${interacted ? '<text x="160" y="66" text-anchor="middle" font-size="24">✨</text>' : ''}
+          ${characterBody(118, 130, 'happy')}
+          ${interacted ? '<text x="160" y="64" text-anchor="middle" font-size="24">✨</text>' : ''}
         </svg>
       `;
     }
@@ -789,8 +1064,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="${interacted ? 195 : 222}" y="138" text-anchor="middle" font-size="66" style="transition: all 0.35s ease;">${foodEmoji}</text>
-          ${mikanBody(115, 130, 'open')}
-          ${interacted ? '<text x="160" y="66" text-anchor="middle" font-size="24">😋</text>' : ''}
+          ${characterBody(115, 130, 'open')}
+          ${interacted ? '<text x="160" y="64" text-anchor="middle" font-size="24">😋</text>' : ''}
         </svg>
       `;
     }
@@ -807,10 +1082,10 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(108, 130, 'happy')}
+          ${characterBody(108, 130, 'happy')}
           <text x="165" y="138" text-anchor="middle" font-size="46">${shareEmoji}</text>
           <text x="228" y="142" text-anchor="middle" font-size="60">🐰</text>
-          ${interacted ? '<text x="165" y="72" text-anchor="middle" font-size="24">💖</text>' : ''}
+          ${interacted ? '<text x="165" y="68" text-anchor="middle" font-size="24">💖</text>' : ''}
         </svg>
       `;
     }
@@ -826,9 +1101,9 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(112, 130, 'happy')}
+          ${characterBody(112, 130, 'happy')}
           <text x="218" y="142" text-anchor="middle" font-size="66">${friendAnimal}</text>
-          ${interacted ? '<text x="165" y="68" text-anchor="middle" font-size="24">🤝</text>' : ''}
+          ${interacted ? '<text x="165" y="64" text-anchor="middle" font-size="24">🤝</text>' : ''}
         </svg>
       `;
     }
@@ -842,9 +1117,9 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(114, 130, 'happy')}
+          ${characterBody(114, 130, 'happy')}
           <text x="218" y="142" text-anchor="middle" font-size="68">${familyEmoji}</text>
-          <text x="166" y="78" text-anchor="middle" font-size="${interacted ? 30 : 22}">❤️</text>
+          <text x="166" y="72" text-anchor="middle" font-size="${interacted ? 30 : 22}">❤️</text>
         </svg>
       `;
     }
@@ -864,8 +1139,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="${interacted ? 192 : 222}" y="138" text-anchor="middle" font-size="66" style="transition: all 0.35s ease;">${snackEmoji}</text>
-          ${mikanBody(114, 130, 'open')}
-          ${interacted ? '<text x="162" y="66" text-anchor="middle" font-size="24">😋</text>' : ''}
+          ${characterBody(114, 130, 'open')}
+          ${interacted ? '<text x="162" y="64" text-anchor="middle" font-size="24">😋</text>' : ''}
         </svg>
       `;
     }
@@ -885,8 +1160,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="${interacted ? 228 : 206}" y="138" text-anchor="middle" font-size="68" style="transition: all 0.35s ease;">${toyEmoji}</text>
-          ${mikanBody(112, 130, 'happy')}
-          ${interacted ? '<text x="162" y="66" text-anchor="middle" font-size="24">✨</text>' : ''}
+          ${characterBody(112, 130, 'happy')}
+          ${interacted ? '<text x="162" y="64" text-anchor="middle" font-size="24">✨</text>' : ''}
         </svg>
       `;
     }
@@ -905,8 +1180,8 @@
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
           <text x="220" y="138" text-anchor="middle" font-size="66">${cookEmoji}</text>
-          ${mikanBody(114, 130, 'happy')}
-          ${interacted ? '<text x="165" y="66" text-anchor="middle" font-size="24">👩‍🍳</text>' : ''}
+          ${characterBody(114, 130, 'happy')}
+          ${interacted ? '<text x="165" y="64" text-anchor="middle" font-size="24">👩‍🍳</text>' : ''}
         </svg>
       `;
     }
@@ -923,10 +1198,10 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(155, 132, theme === 'hair-rinse' ? 'sleep' : 'happy')}
-          <circle cx="155" cy="84" r="${interacted ? 22 : 16}" fill="#FFFFFF" opacity="0.9" class="bubble-float"/>
-          <circle cx="132" cy="92" r="13" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
-          <circle cx="178" cy="92" r="13" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
+          ${characterBody(155, 132, theme === 'hair-rinse' ? 'sleep' : 'happy')}
+          <circle cx="155" cy="76" r="${interacted ? 20 : 15}" fill="#FFFFFF" opacity="0.9" class="bubble-float"/>
+          <circle cx="132" cy="84" r="12" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
+          <circle cx="178" cy="84" r="12" fill="#FFFFFF" opacity="0.88" class="bubble-float"/>
           <text x="235" y="134" text-anchor="middle" font-size="52">${hairEmoji}</text>
         </svg>
       `;
@@ -944,9 +1219,9 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(114, 130, 'happy')}
+          ${characterBody(114, 130, 'happy')}
           <text x="220" y="138" text-anchor="middle" font-size="66">${handEmoji}</text>
-          ${interacted ? '<text x="164" y="70" text-anchor="middle" font-size="24">🫧</text>' : ''}
+          ${interacted ? '<text x="164" y="64" text-anchor="middle" font-size="24">🫧</text>' : ''}
         </svg>
       `;
     }
@@ -964,9 +1239,9 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(114, 130, 'happy')}
+          ${characterBody(114, 130, 'happy')}
           <text x="220" y="138" text-anchor="middle" font-size="66">${bookEmoji}</text>
-          ${interacted ? '<text x="164" y="68" text-anchor="middle" font-size="24">🌟</text>' : ''}
+          ${interacted ? '<text x="164" y="64" text-anchor="middle" font-size="24">🌟</text>' : ''}
         </svg>
       `;
     }
@@ -986,7 +1261,7 @@
           ${defs}
           <rect x="172" y="72" width="112" height="74" rx="12" fill="#0F172A" stroke="#FACC15" stroke-width="3"/>
           <text x="228" y="120" text-anchor="middle" font-size="44">${movieEmoji}</text>
-          ${mikanBody(108, 130, 'happy')}
+          ${characterBody(108, 130, 'happy')}
           ${interacted ? '<text x="162" y="64" text-anchor="middle" font-size="24">✨</text>' : ''}
         </svg>
       `;
@@ -996,12 +1271,12 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(125, 128, 'happy', '<text x="172" y="96" font-size="22">🥕</text>')}
+          ${characterBody(125, 128, 'happy', '<text x="172" y="96" font-size="22">🥕</text>')}
           <ellipse cx="224" cy="166" rx="26" ry="10" fill="#FFF7ED"/>
           <path d="M196 166 Q199 192 224 192 Q249 192 252 166 Z" fill="#F25C3B"/>
           <circle cx="215" cy="162" r="5" fill="#FF7A1A"/>
           <circle cx="231" cy="163" r="5" fill="#FF7A1A"/>
-          ${interacted ? '<text x="125" y="72" text-anchor="middle" font-size="24">💖</text>' : ''}
+          ${interacted ? '<text x="125" y="64" text-anchor="middle" font-size="24">💖</text>' : ''}
         </svg>
       `;
     }
@@ -1013,7 +1288,7 @@
           <circle cx="54" cy="48" r="22" fill="#FDE047"/>
           <ellipse cx="255" cy="54" rx="26" ry="12" fill="#FFFFFF" opacity="0.9"/>
           <ellipse cx="275" cy="58" rx="20" ry="10" fill="#FFFFFF" opacity="0.9"/>
-          ${mikanBody(interacted ? 185 : 135, 128, 'happy')}
+          ${characterBody(interacted ? 185 : 135, 128, 'happy')}
           <!-- 小鞋子 -->
           <ellipse cx="${interacted ? 172 : 122}" cy="184" rx="11" ry="6" fill="#2563EB"/>
           <ellipse cx="${interacted ? 198 : 148}" cy="184" rx="11" ry="6" fill="#2563EB"/>
@@ -1031,7 +1306,7 @@
           <circle cx="210" cy="122" r="11" fill="#DC2626"/>
           <path d="M210 111 L213 105" stroke="#16A34A" stroke-width="2.5"/>
           <path d="M242 124 Q256 108 270 122 Q256 130 242 124 Z" fill="#FACC15"/>
-          ${mikanBody(112, 130, 'open', interacted ? '<circle cx="152" cy="144" r="10" fill="#DC2626"/>' : '')}
+          ${characterBody(112, 130, 'open', interacted ? '<circle cx="152" cy="144" r="10" fill="#DC2626"/>' : '')}
         </svg>
       `;
     }
@@ -1040,7 +1315,7 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(160, 126, 'happy')}
+          ${characterBody(160, 126, 'happy')}
           <!-- 白色大浴盆 -->
           <path d="M92 146 H228 L216 194 Q212 204 200 204 H120 Q108 204 104 194 Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
           <!-- 漂浮泡泡 -->
@@ -1057,14 +1332,13 @@
       return `
         <svg viewBox="0 0 320 230" class="w-full h-full">
           ${defs}
-          ${mikanBody(160, 128, 'happy', `
-            <rect x="137" y="144" width="46" height="31" rx="14" fill="#93C5FD"/>
-            <circle cx="150" cy="155" r="2.5" fill="#FEF08A"/>
-            <circle cx="170" cy="162" r="2.5" fill="#FEF08A"/>
-            <circle cx="155" cy="168" r="2.5" fill="#FEF08A"/>
+          ${characterBody(160, 128, 'happy', `
+            <rect x="139" y="144" width="42" height="24" rx="11" fill="#93C5FD"/>
+            <circle cx="151" cy="153" r="2.3" fill="#FEF08A"/>
+            <circle cx="169" cy="158" r="2.3" fill="#FEF08A"/>
           `)}
-          <text x="95" y="102" font-size="22" class="star-twinkle">✨</text>
-          <text x="215" y="106" font-size="22" class="star-twinkle">🌸</text>
+          <text x="95" y="96" font-size="22" class="star-twinkle">✨</text>
+          <text x="215" y="100" font-size="22" class="star-twinkle">🌸</text>
         </svg>
       `;
     }
@@ -1077,14 +1351,14 @@
           <circle cx="246" cy="46" r="17" fill="#1E294B"/>
           <text x="64" y="56" font-size="18" class="star-twinkle">⭐</text>
           <text x="115" y="42" font-size="14" class="star-twinkle">✨</text>
-          ${mikanBody(155, 130, 'happy', `
+          ${characterBody(155, 130, 'happy', `
             <!-- 小熊公仔 -->
             <circle cx="188" cy="154" r="12" fill="#B45309"/>
             <circle cx="180" cy="144" r="4.5" fill="#B45309"/>
             <circle cx="196" cy="144" r="4.5" fill="#B45309"/>
             <circle cx="188" cy="156" r="5" fill="#FDE68A"/>
           `)}
-          ${interacted ? '<text x="155" y="74" text-anchor="middle" font-size="22">💕</text>' : ''}
+          ${interacted ? '<text x="155" y="64" text-anchor="middle" font-size="22">💕</text>' : ''}
         </svg>
       `;
     }
@@ -1099,7 +1373,7 @@
         <text x="128" y="40" font-size="15" class="star-twinkle">✨</text>
         <!-- 枕頭 -->
         <rect x="102" y="114" width="116" height="36" rx="16" fill="#E0E7FF"/>
-        ${mikanBody(160, 128, 'sleep')}
+        ${characterBody(160, 128, 'sleep')}
         <!-- 溫暖小被被 -->
         <rect x="96" y="148" width="128" height="54" rx="18" fill="#60A5FA" stroke="#DBEAFE" stroke-width="3"/>
         <text x="216" y="102" font-size="18" fill="#FEF08A" font-weight="900">Zzz...</text>
@@ -1109,7 +1383,8 @@
 
   // 點擊插畫舞台時的親子互動反饋
   function triggerStageInteraction() {
-    const page = STORY_PAGES[appState.currentPage];
+    unlockSpeechAndAudio();
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
     if (!page) return;
     appState.interactCount += 1;
 
@@ -1124,9 +1399,10 @@
       }
     }
 
+    const feedbackText = adaptTextForCharacter(page.interactFeedback);
     const counterPill = document.getElementById('interact-counter-pill');
     if (counterPill) {
-      counterPill.textContent = page.interactFeedback;
+      counterPill.textContent = feedbackText;
       counterPill.classList.remove('hidden');
     }
 
@@ -1138,12 +1414,14 @@
       playGentleChime('happy');
     }
 
-    speakCantonese(page.interactFeedback.replace(/[「」]/g, ''));
+    speakCantonese(feedbackText.replace(/[「」]/g, ''));
   }
 
   function renderStoryPage(autoSpeak = true) {
-    const page = STORY_PAGES[appState.currentPage];
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
     if (!page) return;
+
+    updateCharacterHeaderUI();
 
     const stageBox = document.getElementById('stage-box');
     if (stageBox) stageBox.style.background = page.bgGradient;
@@ -1151,7 +1429,7 @@
     const hintEmoji = document.getElementById('tap-hint-emoji');
     const hintText = document.getElementById('tap-hint-text');
     if (hintEmoji) hintEmoji.textContent = page.hintEmoji;
-    if (hintText) hintText.textContent = page.hintText;
+    if (hintText) hintText.textContent = adaptTextForCharacter(page.hintText);
 
     const counterPill = document.getElementById('interact-counter-pill');
     if (counterPill) counterPill.classList.add('hidden');
@@ -1159,27 +1437,28 @@
     const stage = document.getElementById('stage-illustration');
     if (stage) stage.innerHTML = buildMikanIllustration(page.theme, false);
 
+    const displayStoryText = adaptTextForCharacter(page.text);
     const storyTextEl = document.getElementById('story-text');
-    if (storyTextEl) storyTextEl.textContent = page.text;
+    if (storyTextEl) storyTextEl.textContent = displayStoryText;
 
     const chapterBadge = document.getElementById('chapter-badge');
     if (chapterBadge) {
-      chapterBadge.textContent = `${page.category} • 第 ${appState.currentPage + 1}/${STORY_PAGES.length} 篇`;
+      chapterBadge.textContent = `${page.category} • 第 ${appState.currentPage + 1}/${NORMALIZED_STORY_PAGES.length} 篇`;
     }
 
     const selectorEl = document.getElementById('story-selector');
     if (selectorEl) {
-      if (selectorEl.options.length !== STORY_PAGES.length) {
-        selectorEl.innerHTML = STORY_PAGES.map((p, idx) => `<option value="${idx}">第 ${idx + 1} 篇（${p.category}）${p.title}</option>`).join('');
+      if (selectorEl.options.length !== NORMALIZED_STORY_PAGES.length) {
+        selectorEl.innerHTML = NORMALIZED_STORY_PAGES.map((p, idx) => `<option value="${idx}">第 ${idx + 1} 篇（${p.category}）${adaptTextForCharacter(p.title)}</option>`).join('');
       }
       selectorEl.value = String(appState.currentPage);
     }
 
-    // 渲染每 10 篇分組的頁碼進度圓點（支援直接點擊跳頁，避免 50 個圓點過擠）
+    // 渲染每 10 篇分組的頁碼進度圓點（支援直接點擊跳頁，避免 100 個圓點過擠）
     const dotsEl = document.getElementById('page-dots');
     if (dotsEl) {
       const groupStart = Math.floor(appState.currentPage / 10) * 10;
-      const groupEnd = Math.min(STORY_PAGES.length, groupStart + 10);
+      const groupEnd = Math.min(NORMALIZED_STORY_PAGES.length, groupStart + 10);
       const dotsHtml = [];
       for (let idx = groupStart; idx < groupEnd; idx += 1) {
         const isActive = idx === appState.currentPage;
@@ -1192,7 +1471,7 @@
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
     const isFirst = appState.currentPage === 0;
-    const isLast = appState.currentPage === STORY_PAGES.length - 1;
+    const isLast = appState.currentPage === NORMALIZED_STORY_PAGES.length - 1;
 
     if (prevBtn) {
       prevBtn.disabled = isFirst;
@@ -1208,13 +1487,16 @@
     }
 
     if (autoSpeak) {
-      speakCantonese(page.speechText);
+      speakCantonese(adaptTextForCharacter(page.speechText));
     }
   }
 
   function changePage(delta) {
-    const nextIdx = appState.currentPage + delta;
-    if (nextIdx >= STORY_PAGES.length) {
+    unlockSpeechAndAudio();
+    const total = NORMALIZED_STORY_PAGES.length;
+    if (!total) return;
+    const nextIdx = appState.currentPage + Number(delta || 0);
+    if (nextIdx >= total) {
       appState.currentPage = 0;
     } else if (nextIdx < 0) {
       appState.currentPage = 0;
@@ -1225,7 +1507,8 @@
   }
 
   function goToPage(index) {
-    if (index < 0 || index >= STORY_PAGES.length) return;
+    unlockSpeechAndAudio();
+    if (index < 0 || index >= NORMALIZED_STORY_PAGES.length) return;
     appState.currentPage = index;
     renderStoryPage(true);
   }
@@ -1233,8 +1516,17 @@
   window.addEventListener('DOMContentLoaded', () => {
     detectCantoneseVoice();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = detectCantoneseVoice;
+      window.speechSynthesis.onvoiceschanged = () => {
+        detectCantoneseVoice();
+      };
+      // 部分瀏覽器即使 voices 尚未觸發 onvoiceschanged，延遲查詢一次也能取得完整清單
+      setTimeout(() => {
+        if (!appState.cantoneseVoice) detectCantoneseVoice();
+      }, 500);
     }
+    ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
+      window.addEventListener(evtName, unlockSpeechAndAudio, { passive: true });
+    });
     renderStoryPage(true);
   });
 </script>
