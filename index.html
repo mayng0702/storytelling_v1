@@ -114,17 +114,22 @@
 
   <!-- 可配置真人感粵語聲音面板 -->
   <div id="voice-config-panel" class="hidden bg-amber-50/95 border-2 border-amber-300 rounded-3xl p-3.5 space-y-3 text-xs">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-2">
       <span class="font-black text-mikan-deep text-sm">🎙️ 真人感粵語聲音配置</span>
-      <button type="button" onclick="testVoiceConfig()" class="bg-mikan-orange text-white font-black px-2.5 py-1 rounded-full text-[11px] active:scale-95 transition">
-        ▶️ 試聽聲線
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="refreshVoicesManually()" class="bg-white hover:bg-amber-100 text-mikan-deep border border-amber-300 font-black px-2 py-1 rounded-full text-[11px] active:scale-95 transition">
+          🔄 重新載入
+        </button>
+        <button type="button" onclick="testVoiceConfig()" class="bg-amber-200 hover:bg-amber-300 text-mikan-deep font-black px-2.5 py-1 rounded-full text-[11px] active:scale-95 transition">
+          ▶️ 試聽聲線
+        </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
         <span>聲音引擎模式</span>
-        <select id="voice-engine-select" onchange="updateVoiceConfigFromUI()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
+        <select id="voice-engine-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
           <option value="natural">✨ 真人感自然聲（優先優質/自然聲）</option>
           <option value="device">📱 裝置系統廣東話聲線</option>
         </select>
@@ -132,7 +137,7 @@
 
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
         <span>說故事角色風格</span>
-        <select id="voice-persona-select" onchange="updateVoiceConfigFromUI()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
+        <select id="voice-persona-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none">
           <option value="sister">🌸 溫柔姐姐（自然親切）</option>
           <option value="brother">☀️ 活潑哥哥（明快有活力）</option>
           <option value="grandma">🧸 慈祥婆婆（慢條斯理哄睡）</option>
@@ -143,7 +148,7 @@
     <div class="grid grid-cols-2 gap-2">
       <label class="flex flex-col gap-1 font-bold text-cocoa-text">
         <span>指定裝置粵語聲線</span>
-        <select id="voice-specific-select" onchange="updateVoiceConfigFromUI()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none truncate">
+        <select id="voice-specific-select" onchange="previewVoiceDraftChange()" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 font-bold text-cocoa-text focus:outline-none truncate">
           <option value="auto">自動挑選最佳廣東話</option>
         </select>
       </label>
@@ -153,12 +158,19 @@
           <span>朗讀語速</span>
           <span id="voice-rate-label" class="text-mikan-deep font-black">0.88x</span>
         </span>
-        <input id="voice-rate-range" type="range" min="0.70" max="1.15" step="0.02" value="0.88" oninput="updateVoiceConfigFromUI()" class="accent-orange-500 mt-1">
+        <input id="voice-rate-range" type="range" min="0.70" max="1.15" step="0.02" value="0.88" oninput="previewVoiceDraftChange()" class="accent-orange-500 mt-1">
       </label>
     </div>
 
+    <div class="flex items-center justify-between gap-2 pt-1">
+      <span id="voice-draft-status" class="text-[11px] font-bold text-amber-800 truncate">尚未有未確認更改</span>
+      <button type="button" id="confirm-voice-btn" onclick="confirmVoiceConfig()" class="bg-mikan-orange hover:bg-mikan-deep text-white font-black px-3.5 py-1.5 rounded-full text-xs shadow-xs active:scale-95 transition shrink-0 cursor-pointer">
+        ✅ 確認更改聲線
+      </button>
+    </div>
+
     <p class="text-[11px] text-amber-800/85 leading-relaxed">
-      💡 提示：系統只會選用粵語／廣東話聲線（絕不轉用普通話）。iOS／macOS／Android 選用「Natural / Enhanced / Siri / 粵語」聲線會更像真人。
+      💡 提示：系統只會選用粵語／廣東話聲線（絕不轉用普通話）。選擇後請按「✅ 確認更改聲線」套用並朗讀。
     </p>
   </div>
 
@@ -386,7 +398,175 @@
   let audioCtx = null;
   let speechKeepAliveTimer = null;
   let speechWatchdogTimer = null;
+  let voicePollTimer = null;
   let speechSessionId = 0;
+
+  // 從目前設定物件或草稿物件解析對應聲線（支援在面板預覽或正式套用）
+  function resolveCantoneseVoiceForConfig(cfg, voicesList) {
+    const matchedVoices = Array.isArray(voicesList) ? voicesList : appState.cantoneseVoices;
+    if (!matchedVoices || matchedVoices.length === 0) return null;
+
+    if (cfg.selectedVoiceUri && cfg.selectedVoiceUri !== 'auto') {
+      const exactMatch = matchedVoices.find(
+        (v) => String(v.voiceURI || '') === String(cfg.selectedVoiceUri)
+          || String(v.name || '') === String(cfg.selectedVoiceUri)
+      );
+      if (exactMatch) return exactMatch;
+    }
+
+    const scored = [...matchedVoices].sort((a, b) => {
+      const scoreVoice = (v) => {
+        const name = String(v.name || '').toLowerCase();
+        const lang = String(v.lang || '').toLowerCase();
+        let s = 0;
+        if (lang === 'zh-hk' || lang.startsWith('zh-hk-') || lang.startsWith('yue')) s += 30;
+        if (/sin-ji|hiugaai|tracy|danny/i.test(name)) s += 25;
+        if (cfg.engine === 'natural') {
+          if (/natural|neural|enhanced|premium|wavenet|studio|siri/i.test(name)) s += 50;
+          if (!v.localService) s += 15;
+        } else {
+          if (v.localService) s += 20;
+        }
+        if (cfg.persona === 'sister' && /sin-ji|hiugaai|tracy|mei|girl|female|女|姐姐/i.test(name)) s += 10;
+        if (cfg.persona === 'brother' && /danny|male|男|哥哥/i.test(name)) s += 10;
+        return s;
+      };
+      return scoreVoice(b) - scoreVoice(a);
+    });
+
+    return scored[0] || null;
+  }
+
+  // 讀取目前 UI 面板上的草稿聲線設定
+  function readDraftVoiceConfigFromUI() {
+    const engineEl = document.getElementById('voice-engine-select');
+    const personaEl = document.getElementById('voice-persona-select');
+    const specificEl = document.getElementById('voice-specific-select');
+    const rateEl = document.getElementById('voice-rate-range');
+
+    return {
+      engine: engineEl ? engineEl.value : appState.voiceConfig.engine,
+      persona: personaEl ? personaEl.value : appState.voiceConfig.persona,
+      selectedVoiceUri: specificEl ? specificEl.value : appState.voiceConfig.selectedVoiceUri,
+      rate: rateEl ? (Number(rateEl.value) || 0.88) : appState.voiceConfig.rate
+    };
+  }
+
+  // 將已確認的 appState.voiceConfig 同步回 UI 控制項
+  function syncVoiceConfigToUI() {
+    const engineEl = document.getElementById('voice-engine-select');
+    const personaEl = document.getElementById('voice-persona-select');
+    const specificEl = document.getElementById('voice-specific-select');
+    const rateEl = document.getElementById('voice-rate-range');
+    const rateLabelEl = document.getElementById('voice-rate-label');
+    const draftStatusEl = document.getElementById('voice-draft-status');
+
+    if (engineEl) engineEl.value = appState.voiceConfig.engine;
+    if (personaEl) personaEl.value = appState.voiceConfig.persona;
+    if (specificEl && [...specificEl.options].some((o) => o.value === appState.voiceConfig.selectedVoiceUri)) {
+      specificEl.value = appState.voiceConfig.selectedVoiceUri;
+    }
+    if (rateEl) rateEl.value = String(appState.voiceConfig.rate);
+    if (rateLabelEl) rateLabelEl.textContent = `${Number(appState.voiceConfig.rate).toFixed(2)}x`;
+    if (draftStatusEl) {
+      draftStatusEl.textContent = '已套用目前聲線設定';
+      draftStatusEl.className = 'text-[11px] font-bold text-emerald-700 truncate';
+    }
+  }
+
+  // 面板內調整選項時先更新草稿提示，等待使用者按「確認更改聲線」才正式套用
+  function previewVoiceDraftChange() {
+    const draft = readDraftVoiceConfigFromUI();
+    const rateLabelEl = document.getElementById('voice-rate-label');
+    const draftStatusEl = document.getElementById('voice-draft-status');
+
+    if (rateLabelEl) {
+      rateLabelEl.textContent = `${Number(draft.rate).toFixed(2)}x`;
+    }
+
+    const previewVoice = resolveCantoneseVoiceForConfig(draft, appState.cantoneseVoices);
+    const voiceLabel = previewVoice ? previewVoice.name : '自動挑選廣東話';
+    const isDirty = (
+      draft.engine !== appState.voiceConfig.engine
+      || draft.persona !== appState.voiceConfig.persona
+      || String(draft.selectedVoiceUri) !== String(appState.voiceConfig.selectedVoiceUri)
+      || Number(draft.rate) !== Number(appState.voiceConfig.rate)
+    );
+
+    if (draftStatusEl) {
+      if (isDirty) {
+        draftStatusEl.textContent = `待確認：${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
+        draftStatusEl.className = 'text-[11px] font-bold text-mikan-deep truncate';
+      } else {
+        draftStatusEl.textContent = `已套用：${voiceLabel}（${Number(draft.rate).toFixed(2)}x）`;
+        draftStatusEl.className = 'text-[11px] font-bold text-emerald-700 truncate';
+      }
+    }
+  }
+
+  // 按下「確認更改聲線」後正式套用設定並朗讀確認
+  function confirmVoiceConfig() {
+    unlockSpeechAndAudio();
+    detectCantoneseVoice();
+    const draft = readDraftVoiceConfigFromUI();
+
+    appState.voiceConfig = {
+      engine: draft.engine,
+      persona: draft.persona,
+      selectedVoiceUri: draft.selectedVoiceUri,
+      rate: draft.rate
+    };
+
+    if (appState.isMuted) {
+      appState.isMuted = false;
+      updateMuteButtonUI();
+    }
+
+    const appliedVoice = detectCantoneseVoice();
+    syncVoiceConfigToUI();
+
+    const charName = getActiveCharacterName();
+    const page = NORMALIZED_STORY_PAGES[appState.currentPage];
+    const confirmMsg = appliedVoice
+      ? `已確認更改為${appliedVoice.name}！${charName}繼續講故仔啦！`
+      : `已確認聲線設定！${charName}繼續講故仔啦！`;
+
+    const counterPill = document.getElementById('interact-counter-pill');
+    if (counterPill) {
+      counterPill.textContent = appliedVoice ? `✅ 已切換：${appliedVoice.name}` : '✅ 已確認聲線設定';
+      counterPill.classList.remove('hidden');
+    }
+
+    playGentleChime('happy');
+    if (page) {
+      speakCantonese(`${confirmMsg}${adaptTextForCharacter(page.speechText)}`);
+    } else {
+      speakCantonese(confirmMsg);
+    }
+  }
+
+  // 主動觸發瀏覽器載入語音清單（部分瀏覽器需先呼叫 speak 空語句或多次 getVoices 才列出全部聲線）
+  function refreshVoicesManually() {
+    unlockSpeechAndAudio();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.getVoices();
+        if (appState.cantoneseVoices.length === 0) {
+          const probe = new SpeechSynthesisUtterance('');
+          probe.lang = 'zh-HK';
+          window.speechSynthesis.speak(probe);
+        }
+      } catch (err) {}
+    }
+    const found = detectCantoneseVoice();
+    const draftStatusEl = document.getElementById('voice-draft-status');
+    if (draftStatusEl) {
+      draftStatusEl.textContent = found
+        ? `已載入 ${appState.cantoneseVoices.length} 把廣東話聲線`
+        : '暫未列出廣東話聲線，請檢查系統語音包';
+      draftStatusEl.className = 'text-[11px] font-bold text-amber-800 truncate';
+    }
+  }
 
   // 首次使用者手勢時解鎖 Web Audio 與 SpeechSynthesis，解決部分手機/瀏覽器初始靜音限制
   function unlockSpeechAndAudio() {
@@ -510,35 +690,7 @@
     appState.cantoneseVoices = matchedVoices;
     populateVoiceSelectUI(matchedVoices);
 
-    // 若使用者有手動指定特定粵語聲線，優先使用
-    let chosenVoice = null;
-    if (appState.voiceConfig.selectedVoiceUri && appState.voiceConfig.selectedVoiceUri !== 'auto') {
-      chosenVoice = matchedVoices.find((v) => (v.voiceURI || v.name) === appState.voiceConfig.selectedVoiceUri) || null;
-    }
-
-    // 根據「真人感自然聲」或「裝置系統聲線」排序挑選
-    if (!chosenVoice && matchedVoices.length > 0) {
-      const scored = [...matchedVoices].sort((a, b) => {
-        const scoreVoice = (v) => {
-          const name = String(v.name || '').toLowerCase();
-          const lang = String(v.lang || '').toLowerCase();
-          let s = 0;
-          if (lang === 'zh-hk' || lang.startsWith('zh-hk-') || lang.startsWith('yue')) s += 30;
-          if (/sin-ji|hiugaai|tracy|danny/i.test(name)) s += 25;
-          if (appState.voiceConfig.engine === 'natural') {
-            if (/natural|neural|enhanced|premium|wavenet|studio|siri/i.test(name)) s += 50;
-            if (!v.localService) s += 15;
-          } else {
-            if (v.localService) s += 20;
-          }
-          if (appState.voiceConfig.persona === 'sister' && /sin-ji|hiugaai|tracy|mei|girl|female|女|姐姐/i.test(name)) s += 10;
-          if (appState.voiceConfig.persona === 'brother' && /danny|male|男|哥哥/i.test(name)) s += 10;
-          return s;
-        };
-        return scoreVoice(b) - scoreVoice(a);
-      });
-      chosenVoice = scored[0] || null;
-    }
+    const chosenVoice = resolveCantoneseVoiceForConfig(appState.voiceConfig, matchedVoices);
 
     appState.cantoneseVoice = chosenVoice;
     if (badge) {
@@ -551,27 +703,30 @@
         badge.textContent = '⚠️ 未偵測到廣東話語音（已停用普通話）';
       }
     }
+    previewVoiceDraftChange();
     return appState.cantoneseVoice;
   }
 
   function populateVoiceSelectUI(matchedVoices) {
     const selectEl = document.getElementById('voice-specific-select');
     if (!selectEl) return;
-    const currentVal = appState.voiceConfig.selectedVoiceUri || 'auto';
+    const currentVal = selectEl.value || appState.voiceConfig.selectedVoiceUri || 'auto';
     const optionsHtml = [
       '<option value="auto">自動挑選最佳廣東話</option>',
-      ...matchedVoices.map((v) => {
-        const key = v.voiceURI || v.name;
+      ...matchedVoices.map((v, i) => {
+        const key = String(v.voiceURI || v.name || `cantonese-${i}`);
         const tag = /natural|neural|enhanced|premium|siri/i.test(v.name || '') ? ' [高質真人感]' : '';
-        return `<option value="${String(key).replace(/"/g, '&quot;')}">${v.name}${tag}</option>`;
+        const localTag = v.localService ? ' [本機]' : ' [線上]';
+        return `<option value="${key.replace(/"/g, '&quot;')}">${v.name} (${v.lang || 'zh-HK'})${tag}${localTag}</option>`;
       })
     ];
     selectEl.innerHTML = optionsHtml.join('');
     if ([...selectEl.options].some((opt) => opt.value === currentVal)) {
       selectEl.value = currentVal;
+    } else if ([...selectEl.options].some((opt) => opt.value === appState.voiceConfig.selectedVoiceUri)) {
+      selectEl.value = appState.voiceConfig.selectedVoiceUri;
     } else {
       selectEl.value = 'auto';
-      appState.voiceConfig.selectedVoiceUri = 'auto';
     }
   }
 
@@ -600,38 +755,30 @@
     const panel = document.getElementById('voice-config-panel');
     if (!panel) return;
     panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) {
+      refreshVoicesManually();
+      syncVoiceConfigToUI();
+    }
   }
 
   function updateVoiceConfigFromUI() {
-    const engineEl = document.getElementById('voice-engine-select');
-    const personaEl = document.getElementById('voice-persona-select');
-    const specificEl = document.getElementById('voice-specific-select');
-    const rateEl = document.getElementById('voice-rate-range');
-    const rateLabelEl = document.getElementById('voice-rate-label');
-
-    if (engineEl) appState.voiceConfig.engine = engineEl.value;
-    if (personaEl) appState.voiceConfig.persona = personaEl.value;
-    if (specificEl) appState.voiceConfig.selectedVoiceUri = specificEl.value;
-    if (rateEl) {
-      appState.voiceConfig.rate = Number(rateEl.value) || 0.88;
-      if (rateLabelEl) rateLabelEl.textContent = `${appState.voiceConfig.rate.toFixed(2)}x`;
-    }
-
-    detectCantoneseVoice();
+    previewVoiceDraftChange();
   }
 
   function testVoiceConfig() {
-    updateVoiceConfigFromUI();
+    unlockSpeechAndAudio();
+    const draft = readDraftVoiceConfigFromUI();
     if (appState.isMuted) {
       appState.isMuted = false;
       updateMuteButtonUI();
     }
+    const previewVoice = resolveCantoneseVoiceForConfig(draft, appState.cantoneseVoices) || appState.cantoneseVoice || detectCantoneseVoice();
     const charName = getActiveCharacterName();
     const page = NORMALIZED_STORY_PAGES[appState.currentPage];
     const sampleText = page
       ? `你好呀！我係${charName}。${adaptTextForCharacter(page.title)}，一齊聽故仔啦！`
       : `你好呀！我係${charName}，一齊聽粵語故仔啦！`;
-    speakCantonese(sampleText);
+    speakCantonese(sampleText, draft, previewVoice);
   }
 
   function updateMuteButtonUI() {
@@ -752,12 +899,13 @@
   }
 
   // 分段朗讀粵語（嚴格只用廣東話／粵語聲線，絕不退回普通話，並加入防卡死保護）
-  function speakCantonese(rawText) {
+  function speakCantonese(rawText, overrideConfig = null, overrideVoice = null) {
     if (appState.isMuted) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     const badge = document.getElementById('voice-status-badge');
-    const voice = appState.cantoneseVoice || detectCantoneseVoice();
+    const activeCfg = overrideConfig || appState.voiceConfig;
+    const voice = overrideVoice || appState.cantoneseVoice || detectCantoneseVoice();
 
     clearSpeechTimers();
     speechSessionId += 1;
@@ -782,7 +930,13 @@
       .map((s) => s.trim())
       .filter(Boolean);
     const chunks = segments.length > 0 ? segments : [cantoneseText];
-    const prosody = getPersonaProsody();
+
+    const baseRate = Number(activeCfg.rate) || 0.88;
+    const prosody = activeCfg.persona === 'brother'
+      ? { rate: Math.min(1.2, Number((baseRate * 1.04).toFixed(2))), pitch: 1.06 }
+      : activeCfg.persona === 'grandma'
+        ? { rate: Math.max(0.68, Number((baseRate * 0.90).toFixed(2))), pitch: 0.94 }
+        : { rate: baseRate, pitch: 1.02 };
 
     const speakChunk = (idx) => {
       if (currentSession !== speechSessionId || appState.isMuted) return;
@@ -1519,10 +1673,16 @@
       window.speechSynthesis.onvoiceschanged = () => {
         detectCantoneseVoice();
       };
-      // 部分瀏覽器即使 voices 尚未觸發 onvoiceschanged，延遲查詢一次也能取得完整清單
-      setTimeout(() => {
-        if (!appState.cantoneseVoice) detectCantoneseVoice();
-      }, 500);
+      // 部分瀏覽器需多次輪詢或延遲讀取才載入全部聲線清單
+      let attempts = 0;
+      voicePollTimer = setInterval(() => {
+        attempts += 1;
+        detectCantoneseVoice();
+        if (appState.cantoneseVoices.length > 0 || attempts >= 12) {
+          clearInterval(voicePollTimer);
+          voicePollTimer = null;
+        }
+      }, 350);
     }
     ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
       window.addEventListener(evtName, unlockSpeechAndAudio, { passive: true });
